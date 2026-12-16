@@ -1,5 +1,5 @@
 /* ==================================================================
-   MOTOR GEOMÉTRICO BYTEFORJA  (WebGL con respaldo Canvas 2D)
+   MOTOR GEOMÉTRICO InformáticaWeb  (WebGL con respaldo Canvas 2D)
    ------------------------------------------------------------------
    · Triángulos wireframe (pirámide de alambre: base + ápice), igual
      que en NEXO: cada uno montado sobre su propio eje vertical y
@@ -8,6 +8,7 @@
      desvanece) con morphing por resorte amortiguado entre:
        0 · Notebook con sitio web      1 · Caza estelar "Cóndor" (diseño original)
        2 · Globo terráqueo              3 · Escudo hexagonal
+       4 · "Bito", mascota robot (diseño original)
    · Render WebGL: todos los triángulos en UNA llamada a la GPU por frame
      (como NEXO) → fluido en celulares. Si WebGL no existe, Canvas 2D agrupado.
    · Modo claro/oscuro automático según el sistema (prefers-color-scheme).
@@ -241,6 +242,83 @@
     }));
   }
 
+  /* ============ FIGURA 4 · "BITO", MASCOTA ROBOT DE InformáticaWeb (diseño original) ============
+     Cabeza tipo monitor con visor y ojos rojos, antena, auriculares, cuerpo
+     flotante con pantalla </> en el pecho, manos flotantes (una saluda) y propulsor. */
+  function shapeRobot() {
+    const pts = [];
+    const N = (k) => Math.round(COUNT * k);
+    const add = (x, y, z, role) => pts.push([x, y, z, role]);
+    const sup = (x, y, a, b, e = 4) => Math.pow(Math.abs(x / a), e) + Math.pow(Math.abs(y / b), e) <= 1;
+    // --- cabeza: frente redondeada (superelipse) + costados con profundidad ---
+    const HY = 1.05, HA = 0.95, HB = 0.66, HZ = -0.5;
+    const eye = (x, y) => sup(x + 0.3, y - HY - 0.02, 0.13, 0.19, 2) || sup(x - 0.3, y - HY - 0.02, 0.13, 0.19, 2);
+    const visor = (x, y) => sup(x, y - HY, 0.72, 0.4);
+    for (const [x, y] of evenRect(N(0.3), -HA, HA, HY - HB, HY + HB)) {
+      if (!sup(x, y - HY, HA, HB)) continue;
+      const bulge = -0.08 * (1 - (x * x) / (HA * HA));
+      if (eye(x, y)) add(x, y, HZ + bulge - 0.03, 1);
+      else if (visor(x, y)) add(x, y, HZ + bulge + 0.02, 7);
+      else add(x, y, HZ + bulge, 8);
+    }
+    // contorno del visor (brillo)
+    for (let i = 0, n = N(0.03); i < n; i++) {
+      const a = (i / n) * TAU, c = Math.cos(a), s = Math.sin(a);
+      const r = 1 / Math.pow(Math.pow(Math.abs(c / 0.72), 4) + Math.pow(Math.abs(s / 0.4), 4), 0.25);
+      add(c * r, HY + s * r, HZ - 0.1, 5);
+    }
+    // costados de la cabeza (banda extruida hacia atrás)
+    for (let i = 0, n = N(0.1); i < n; i++) {
+      const a = Math.random() * TAU, c = Math.cos(a), s = Math.sin(a);
+      const r = 1 / Math.pow(Math.pow(Math.abs(c / HA), 4) + Math.pow(Math.abs(s / HB), 4), 0.25);
+      add(c * r, HY + s * r, HZ + Math.random() * 0.75, Math.random() < 0.35 ? 7 : 8);
+    }
+    // auriculares laterales (discos)
+    for (const sx of [1, -1]) for (let i = 0, n = N(0.025); i < n; i++) {
+      const a = Math.random() * TAU, r = 0.22 * Math.sqrt(Math.random());
+      add(sx * (HA + 0.05), HY + Math.sin(a) * r, -0.15 + Math.cos(a) * r, r > 0.17 ? 7 : 6);
+    }
+    // antena con punta roja
+    for (const p of onSegs([[[0.2, HY + HB, -0.15], [0.38, HY + HB + 0.5, -0.15]]], N(0.015), 0.01)) add(p[0], p[1], p[2], 7);
+    for (let i = 0, n = N(0.02); i < n; i++) {
+      const a = rand(0, TAU), b = Math.acos(rand(-1, 1)), r = 0.1;
+      add(0.4 + Math.sin(b) * Math.cos(a) * r, HY + HB + 0.58 + Math.sin(b) * Math.sin(a) * r, -0.15 + Math.cos(b) * r, 1);
+    }
+    // cuello
+    for (let i = 0, n = N(0.015); i < n; i++) { const a = rand(-Math.PI / 2, Math.PI / 2); add(Math.sin(a) * 0.2, HY - HB - 0.06 + j(0.03), -Math.cos(a) * 0.2 - 0.1, 7); }
+    // --- cuerpo: cápsula flotante (superficie de revolución, cara frontal) ---
+    const BY0 = -1.45, BY1 = 0.25;
+    const rB = (y) => { const t = (y - BY0) / (BY1 - BY0); return 0.72 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, 0.12 + t * 0.8))), 0.6); };
+    const screen = (x, y) => sup(x, y + 0.55, 0.42, 0.3);
+    for (const [x, y] of evenRect(N(0.24), -0.75, 0.75, BY0, BY1)) {
+      const r = rB(y);
+      if (Math.abs(x) > r) continue;
+      const z = -Math.sqrt(Math.max(0, r * r - x * x)) - 0.1;
+      add(x, y, z, screen(x, y) ? 6 : Math.abs(y + 1.0) < 0.03 ? 7 : 8);
+    }
+    // silueta del cuerpo
+    for (let i = 0, n = N(0.04); i < n; i++) { const y = rand(BY0, BY1), s = i % 2 ? 1 : -1; add(s * rB(y), y, -0.1, 7); }
+    // glifo </> en la pantalla del pecho
+    const g = [[[-0.28, -0.55], [-0.14, -0.43]], [[-0.28, -0.55], [-0.14, -0.67]], [[0.28, -0.55], [0.14, -0.43]], [[0.28, -0.55], [0.14, -0.67]], [[0.06, -0.4], [-0.06, -0.7]]];
+    const zS = (x, y) => -Math.sqrt(Math.max(0, rB(y) ** 2 - x * x)) - 0.16;
+    for (const p of onSegs(g.map(([a, b]) => [[a[0], a[1], 0], [b[0], b[1], 0]]), N(0.04), 0.006)) add(p[0], p[1], zS(p[0], p[1]), 1);
+    // --- manos flotantes: izquierda en reposo, derecha saludando ---
+    const hand = (cx, cy, n, role) => { for (let i = 0; i < n; i++) { const a = rand(0, TAU), b = Math.acos(rand(-1, 1)); add(cx + Math.sin(b) * Math.cos(a) * 0.2, cy + Math.sin(b) * Math.sin(a) * 0.25, -0.25 + Math.cos(b) * 0.2, role); } };
+    hand(-1.08, -0.65, N(0.035), 6);
+    hand(1.12, 0.2, N(0.035), 6);
+    for (let i = 0, n = N(0.015); i < n; i++) { const a = rand(-0.5, 0.9); add(1.12 + Math.cos(a) * 0.42, 0.2 + Math.sin(a) * 0.42, -0.25, 5); } // gesto de saludo
+    // --- propulsor: llama que se abre hacia abajo ---
+    const nJet = COUNT - pts.length;
+    for (let i = 0; i < nJet; i++) {
+      const t = Math.pow(Math.random(), 0.9), a = rand(0, TAU), r = 0.08 + t * 0.32 * Math.random();
+      add(Math.cos(a) * r, BY0 - 0.08 - t * 0.9, Math.sin(a) * r * 0.6 - 0.2, t < 0.35 ? 1 : 5);
+    }
+    return shuffle(fit(pts, COUNT).map(p => {
+      const q = rot([p[0] * 1.05, p[1] * 1.05, p[2] * 1.05, p[3]], 0.32, 0.08);
+      return [q[0], q[1] + 0.1, q[2], q[3]];
+    }));
+  }
+
   /* ============ FIGURA 2 · GLOBO TERRÁQUEO + RUTAS DESDE CHILE ============ */
   const landBits = (() => {
     try { return Uint8Array.from(atob(window.LAND_MASK || ''), ch => ch.charCodeAt(0)); } catch (_) { return new Uint8Array(0); }
@@ -364,7 +442,7 @@
     return pts;
   }
 
-  const SHAPES = [shapeLaptop(), shapeFighter(), shapeGlobe(), shapeShield()];
+  const SHAPES = [shapeLaptop(), shapeFighter(), shapeGlobe(), shapeShield(), shapeRobot()];
   const CHAOS = shapeChaos();
 
   /* ---------------- PARTÍCULAS ---------------- */
@@ -392,8 +470,8 @@
   let W = 0, H = 0, DPR = 1, focal = 600, layout = 'desktop', SIZE = 1;
   const view = { ox: 0, oy: 0, tox: 0, toy: 0, sc: 1, tsc: 1, sw: 0.2, tsw: 0.2, roll: 0, dim: 1, tdim: 1, t: 0 };
   let current = -1, side = 'right', dimFlag = false;
-  const SWAY = [0.22, 0.2, 0.12, 0.26];
-  const SCALE = { desktop: [1, 1, 1.12, 1], tablet: [1.05, 0.95, 1.08, 1.02], phone: [1.02, 0.88, 1.08, 0.98] };
+  const SWAY = [0.22, 0.2, 0.12, 0.26, 0.3];
+  const SCALE = { desktop: [1, 1, 1.12, 1, 1.05], tablet: [1.05, 0.95, 1.08, 1.02, 1], phone: [1.02, 0.88, 1.08, 0.98, 0.95] };
 
   function applyView(instant) {
     if (current < 0) return;
