@@ -1,0 +1,10 @@
+{
+  "name": "nexo-cyberseg-landing",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/css/landing.input.css -o ./assets/css/landing.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
