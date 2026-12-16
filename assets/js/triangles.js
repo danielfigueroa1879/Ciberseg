@@ -594,11 +594,17 @@
   const pickCI = (p) => { const pal = ROLE[p.role] || ROLE[0]; return pal[(p.seed * pal.length) | 0]; };
   P.forEach(p => { p.ci = pickCI(p); [p.r, p.g, p.b] = COLORS[p.ci]; });
 
-  // Pirámides grandes y tenues flotando en primer plano (como NEXO), solo escritorio
-  const BIG = Array.from({ length: vw0 >= 1024 ? 7 : 0 }, () => ({
-    x: rand(-7, 7), y: rand(-4, 4), z: rand(-4.5, -2), vx: rand(-.003, .003), vy: rand(-.003, .003),
-    s: rand(0.1, 0.2), a: rand(0, TAU), va: rand(0.006, 0.012), ci: [0, 7 % 12, 6, 1][Math.random() * 4 | 0], al: rand(0.18, 0.32),
-  }));
+  // Campo de pirámides sueltas girando por toda la pantalla (como NEXO)
+  const NAMB = vw0 >= 1024 ? 64 : vw0 >= 768 ? 50 : 40;
+  const AMB = Array.from({ length: NAMB }, (_, i) => {
+    const big = i % 6 === 0;
+    return {
+      x: rand(-1.1, 1.1), y: rand(-1.1, 1.1), z: rand(-3, 2.5),   // posición en fracción de pantalla
+      vx: rand(-.0004, .0004), vy: rand(-.0004, .0004),
+      s: big ? rand(0.16, 0.26) : rand(0.05, 0.13), a: rand(0, TAU), va: rand(0.007, 0.02) * (big ? 0.6 : 1),
+      ci: [0, 0, 6, 7 % 12, 2, 1, 4][Math.random() * 7 | 0], al: big ? rand(0.2, 0.32) : rand(0.3, 0.55),
+    };
+  });
 
   /* ---------------- VISTA ---------------- */
   let W = 0, H = 0, DPR = 1, focal = 600, layout = 'desktop', SIZE = 1;
@@ -652,7 +658,7 @@
 
   /* ---------------- RENDER: WebGL (o 2D de respaldo) ---------------- */
   let gl = null, ctx = null, glRes = null, glBuf = null;
-  const LINES = new Float32Array((COUNT + 8) * 12 * 6);  // 6 segmentos × 2 vértices × (x,y,r,g,b,a)
+  const LINES = new Float32Array((COUNT + 80) * 12 * 6);  // 6 segmentos × 2 vértices × (x,y,r,g,b,a)
   function initGL() {
     try {
       gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
@@ -846,15 +852,17 @@
       }
     }
 
-    // pirámides grandes tenues (parallax con el mouse)
-    for (const b of BIG) {
-      b.x += b.vx * dt; b.y += b.vy * dt; b.a -= b.va * dt;
-      if (b.x > 7.5) b.x = -7.5; if (b.x < -7.5) b.x = 7.5;
-      if (b.y > 4.5) b.y = -4.5; if (b.y < -4.5) b.y = 4.5;
-      const f = focal / (b.z + CAM);
-      const px = W / 2 + (b.x + pointer.smx * 0.6) * f, py = H / 2 - (b.y - pointer.smy * 0.4) * f;
-      const C = COLORS[b.ci];
-      if (gl) pushPyr(px * DPR, py * DPR, b.s * f * DPR, b.a, C[0] / 255, C[1] / 255, C[2] / 255, b.al * (isDark ? 0.7 : 0.5));
+    // campo de pirámides sueltas (giro antihorario + deriva + parallax con el mouse)
+    for (const b of AMB) {
+      if (!reduce) { b.x += b.vx * dt; b.y += b.vy * dt; b.a -= b.va * dt; }
+      if (b.x > 1.12) b.x = -1.12; if (b.x < -1.12) b.x = 1.12;
+      if (b.y > 1.12) b.y = -1.12; if (b.y < -1.12) b.y = 1.12;
+      const f = focal / (b.z + CAM), k = 0.9 - b.z * 0.12;
+      const px = W / 2 + b.x * W * 0.5 + pointer.smx * 0.5 * k * f, py = H / 2 - b.y * H * 0.5 + pointer.smy * 0.35 * k * f;
+      if (px < -40 || px > W + 40 || py < -40 || py > H + 40) continue;
+      const al = b.al * (isDark ? 0.85 : 0.8) * (0.55 + 0.45 * view.dim);
+      if (gl) { const C = COLORS[b.ci]; pushPyr(px * DPR, py * DPR, b.s * f * DPR, b.a, C[0] / 255, C[1] / 255, C[2] / 255, al); }
+      else buckets[b.ci * LEV.length + Math.min(LEV.length - 1, Math.round(al * (LEV.length - 1)))].push(px, py, b.s * f, b.a);
     }
 
     if (gl) {
