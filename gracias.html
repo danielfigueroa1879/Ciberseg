@@ -184,7 +184,7 @@
                     requestAnimationFrame(function() {
                         setTimeout(function() {
                             // Optimización: replace en lugar de href para mejor rendimiento
-                            window.location.replace('https://cyberseg.netlify.app/');
+                            window.location.replace('/');
                         }, 1000);
                     });
                 }
@@ -209,14 +209,14 @@
         // Optimización: Preload de la página de destino
         const linkPreload = document.createElement('link');
         linkPreload.rel = 'preload';
-        linkPreload.href = 'https://cyberseg.netlify.app/';
+        linkPreload.href = '/';
         linkPreload.as = 'document';
         document.head.appendChild(linkPreload);
         
         // Optimización: Prefetch DNS para cargar más rápido
         const dnsPrefetch = document.createElement('link');
         dnsPrefetch.rel = 'dns-prefetch';
-        dnsPrefetch.href = '//cyberseg.netlify.app';
+        dnsPrefetch.href = '//' + location.host;
         document.head.appendChild(dnsPrefetch);
     </script>
 </body>
