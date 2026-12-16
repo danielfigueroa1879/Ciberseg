@@ -4,14 +4,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        stoneBg: '#F2F0EC',
-        stoneSurface: '#E8E5DF',
-        stoneBorder: '#D6D1C7',
-        ink: '#12151C',
-        inkMuted: '#4B5262',
-        crimson: '#E11D48',
-        cobalt: '#1D4ED8',
-        electric: '#0284C7',
+        stoneBg: 'rgb(var(--bg) / <alpha-value>)',
+        stoneSurface: 'rgb(var(--surface) / <alpha-value>)',
+        stoneBorder: 'rgb(var(--border) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        inkMuted: 'rgb(var(--muted) / <alpha-value>)',
+        crimson: 'rgb(var(--crimson) / <alpha-value>)',
+        cobalt: 'rgb(var(--cobalt) / <alpha-value>)',
+        electric: 'rgb(var(--electric) / <alpha-value>)',
       },
       fontFamily: {
         display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],

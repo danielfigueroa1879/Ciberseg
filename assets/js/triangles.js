@@ -1,81 +1,56 @@
 /* ==================================================================
-   MOTOR GEOMÉTRICO NEXO × CYBERSEG  (Canvas 2D)
+   MOTOR GEOMÉTRICO BYTEFORJA  (WebGL con respaldo Canvas 2D)
    ------------------------------------------------------------------
-   · ~2.000 triángulos wireframe (pirámide de alambre: base triangular
-     + ápice), igual que en NEXO: cada uno está montado sobre su propio
-     eje vertical y gira continuamente en sentido ANTIHORARIO
-     (angle -= angularVelocity).
-   · Las figuras son nubes de puntos 3D proyectadas en perspectiva:
-     la cara trasera se desvanece y la figura se balancea sobre su eje.
-   · Morphing con resorte amortiguado (spring lerp) entre 4 formaciones:
-       0 · Cubo isométrico / arquitectura web modular
-       1 · Silueta aerodinámica de alta velocidad
-       2 · Globo terráqueo (océano azul, continentes multicolor)
-       3 · Escudo hexagonal de ciberseguridad
-   · Repulsión suave con cursor o dedo.
-   · Rendimiento: dibujo agrupado por color/opacidad (≈60 stroke() por
-     frame), cantidad adaptativa según pantalla y FPS reales, pausa
-     cuando la pestaña no está visible.
+   · Triángulos wireframe (pirámide de alambre: base + ápice), igual
+     que en NEXO: cada uno montado sobre su propio eje vertical y
+     girando continuamente en sentido ANTIHORARIO (angle -= angularVelocity).
+   · Figuras = nubes de puntos 3D en perspectiva (la cara trasera se
+     desvanece) con morphing por resorte amortiguado entre:
+       0 · Cubo isométrico modular      1 · Nave interceptora "Vector" (original)
+       2 · Globo terráqueo              3 · Escudo hexagonal
+   · Render WebGL: todos los triángulos en UNA llamada a la GPU por frame
+     (como NEXO) → fluido en celulares. Si WebGL no existe, Canvas 2D agrupado.
+   · Modo claro/oscuro automático según el sistema (prefers-color-scheme).
    ================================================================== */
 (function () {
   'use strict';
 
   const canvas = document.getElementById('triangle-canvas');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d', { alpha: true });
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = matchMedia('(pointer: fine)').matches;
+  const darkMQ = matchMedia('(prefers-color-scheme: dark)');
   const vw0 = Math.min(innerWidth, screen.width || innerWidth);
-  const COUNT = vw0 < 400 ? 1100 : vw0 < 768 ? 1400 : vw0 < 1024 ? 1700 : 2100;
-  let active = COUNT;                 // se reduce sola si el equipo no da 45+ FPS
-  const CAM = 9;                      // distancia de cámara
+  const COUNT = vw0 < 400 ? 2000 : vw0 < 768 ? 2400 : vw0 < 1024 ? 3000 : 3600;
+  let active = COUNT;                 // baja sola si el equipo no sostiene ~45 FPS
+  const CAM = 9;
   const rand = (a, b) => a + Math.random() * (b - a);
   const TAU = Math.PI * 2;
 
-  let W = 0, H = 0, DPR = 1, focal = 600, layout = 'desktop', SIZE = 1;
-
-  function resize() {
-    W = innerWidth; H = innerHeight;
-    layout = W >= 1024 ? 'desktop' : W >= 640 ? 'tablet' : 'phone';
-    DPR = Math.min(window.devicePixelRatio || 1, layout === 'desktop' ? 2 : 1.75);
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    focal = layout === 'desktop' ? Math.min(W, H) * 1.2
-          : layout === 'tablet'  ? Math.min(W * 1.05, H * 0.8)
-          :                        Math.min(W * 1.32, H * 0.75);
-    SIZE = layout === 'phone' ? 1.4 : layout === 'tablet' ? 1.15 : 1;
-    applyView(true);
-  }
-
-  /* ---------------- COLORES ----------------
-     Paleta pensada para el fondo piedra cálido #F2F0EC.            */
-  const COLORS = [
-    [29, 78, 216],   // 0 cobalto
-    [2, 132, 199],   // 1 cian eléctrico
-    [18, 21, 28],    // 2 tinta grafito
-    [75, 82, 98],    // 3 acero
-    [225, 29, 72],   // 4 bermellón
-    [217, 119, 6],   // 5 ámbar
-    [5, 150, 105],   // 6 esmeralda
-    [124, 58, 237],  // 7 violeta
-    [190, 18, 60],   // 8 carmesí
-    [59, 100, 222],  // 9 océano
+  /* ---------------- COLORES (claro / noche) ---------------- */
+  const LIGHT = [
+    [29, 78, 216], [2, 132, 199], [18, 21, 28], [75, 82, 98], [225, 29, 72], [217, 119, 6],
+    [5, 150, 105], [124, 58, 237], [190, 18, 60], [59, 100, 222], [128, 138, 158], [96, 140, 240],
   ];
-  // Rol de cada punto de la figura → lista de colores (elegido con la semilla de la partícula)
+  const DARK = [                       // modo noche: rojo NEXO #E3061B y tonos luminosos
+    [72, 120, 255], [56, 189, 248], [232, 234, 240], [148, 156, 174], [227, 6, 27], [245, 184, 46],
+    [34, 197, 130], [139, 61, 255], [200, 10, 30], [52, 92, 196], [112, 120, 140], [120, 160, 255],
+  ];
+  let COLORS = darkMQ.matches ? DARK : LIGHT;
+  let isDark = darkMQ.matches;
+  // Rol de cada punto → colores posibles (elegido con la semilla de la partícula)
   const ROLE = {
-    0: [0, 0, 0, 1, 1, 2, 2, 3, 3, 4],  // neutro (cobalto / cian / tinta / acero + chispa roja)
-    1: [4, 4, 4, 8],                    // acento bermellón
+    0: [0, 0, 0, 1, 1, 2, 2, 3, 3, 4],  // neutro
+    1: [4, 4, 4, 8],                    // acento rojo
     2: [9, 9, 9, 0, 1],                 // océano
-    3: [4, 5, 5, 6, 6, 7, 1, 8],        // continentes multicolor cálidos
-    4: [2, 2, 8, 3],                    // escudo: tinta / carmesí
-    5: [1, 1, 0],                       // eléctrico
+    3: [4, 5, 5, 6, 6, 7, 1, 8],        // continentes multicolor
+    4: [2, 2, 8, 3],                    // tinta / carmesí
+    5: [1, 1, 11],                      // eléctrico (cara iluminada)
+    6: [0, 0, 0, 9],                    // cobalto (cara media)
+    7: [2, 2, 2, 3],                    // tinta (sombra / contornos)
+    8: [10, 10, 3, 11],                 // acero (paneles)
   };
-  const LEVELS = [0.14, 0.26, 0.4, 0.55, 0.7, 0.86];  // opacidades cuantizadas
-  const STYLES = COLORS.map(c => LEVELS.map(a => `rgba(${c[0]},${c[1]},${c[2]},${a})`));
-  const NL = LEVELS.length;
-  const buckets = Array.from({ length: COLORS.length * NL }, () => []);
 
   /* ---------------- UTILIDADES DE FORMA ---------------- */
   function shuffle(a) {
@@ -115,110 +90,154 @@
   }
   const j = (s) => rand(-s, s);
 
-  /* ============ FIGURA 0 · CUBO ISOMÉTRICO / ARQUITECTURA MODULAR ============ */
+  /* ---------- utilidades geométricas de precisión ---------- */
+  // n puntos repartidos PAREJO a lo largo de una lista de segmentos 3D
+  function onSegs(segs, n, jit = 0.012) {
+    const L = segs.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
+    const tot = L.reduce((s, x) => s + x, 0), out = [];
+    for (let i = 0; i < n; i++) {
+      let d = (i + Math.random()) / n * tot, k = 0;
+      while (k < L.length - 1 && d > L[k]) { d -= L[k]; k++; }
+      const p = lerp3(segs[k][0], segs[k][1], L[k] ? d / L[k] : 0);
+      out.push([p[0] + j(jit), p[1] + j(jit), p[2] + j(jit)]);
+    }
+    return out;
+  }
+  const ring = (poly, z = 0) => poly.map((p, i) => [[p[0], p[1], z], [poly[(i + 1) % poly.length][0], poly[(i + 1) % poly.length][1], z]]);
+  function inPoly(x, y, poly) {
+    let c = false;
+    for (let i = 0, k = poly.length - 1; i < poly.length; k = i++) {
+      const [xi, yi] = poly[i], [xk, yk] = poly[k];
+      if ((yi > y) !== (yk > y) && x < (xk - xi) * (y - yi) / (yk - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  // n puntos parejos dentro de un polígono 2D (con filtro opcional)
+  function fillPoly(n, poly, keep = () => true) {
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    let probe = evenRect(4000, x0, x1, y0, y1).filter(([x, y]) => inPoly(x, y, poly) && keep(x, y)).length / 4000;
+    probe = Math.max(0.02, probe);
+    return fit(evenRect(Math.round(n / probe * 1.04), x0, x1, y0, y1).filter(([x, y]) => inPoly(x, y, poly) && keep(x, y)), n);
+  }
+  const scalePoly = (poly, s) => poly.map(([x, y]) => [x * s, y * s]);
+  const tag = (arr, role) => arr.map(p => [p[0], p[1], p[2] || 0, role]);
+
+  /* ============ FIGURA 0 · CUBO ISOMÉTRICO MODULAR ============
+     Bloque sólido de 3×3×3 módulos: tres caras visibles sombreadas
+     (luz / medio / sombra), aristas nítidas y 3 microservicios satélite. */
   function shapeCube() {
-    const pts = [], h = 1.35, hi = 0.48;
-    const V = [];
-    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) V.push([x, y, z]);
-    const E = [];
-    for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) {
-      const d = Math.abs(V[a][0] - V[b][0]) + Math.abs(V[a][1] - V[b][1]) + Math.abs(V[a][2] - V[b][2]);
-      if (d === 2) E.push([V[a], V[b]]);
+    const pts = [], h = 1.3;
+    const ISO = (p) => rot(p, Math.PI / 4, -Math.atan(1 / Math.SQRT2));
+    // Caras visibles tras la rotación isométrica: x=+1, y=+1, z=-1
+    const faces = [
+      { axis: 0, s: 1, role: 6 },     // cara media  → cobalto
+      { axis: 1, s: 1, role: 5 },     // cara de luz → cian eléctrico
+      { axis: 2, s: -1, role: 7 },    // cara sombra → tinta
+    ];
+    const nFace = Math.round(COUNT * 0.22), nEdge = Math.round(COUNT * 0.19);
+    const modOk = (u) => { const f = ((u + 1) * 1.5) % 1; return f > 0.1 && f < 0.9; };   // separación entre módulos
+    faces.forEach((F, fi) => {
+      for (const [u, v] of evenRect(Math.round(nFace / 0.64), -1, 1, -1, 1)) {
+        if (!modOk(u) || !modOk(v)) continue;
+        const p = [0, 0, 0];
+        p[F.axis] = F.s; p[(F.axis + 1) % 3] = u; p[(F.axis + 2) % 3] = v;
+        const mi = Math.floor((u + 1) * 1.5), mj = Math.floor((v + 1) * 1.5);
+        const accent = (fi === 1 && mi === 1 && mj === 1) || (fi === 0 && mi === 2 && mj === 0) || (fi === 2 && mi === 0 && mj === 2);
+        pts.push([...ISO([p[0] * h, p[1] * h, p[2] * h, 0]).slice(0, 3), accent ? 1 : F.role]);
+      }
+    });
+    // 9 aristas visibles (contorno hexagonal + "Y" interior)
+    const C = (x, y, z) => [x * h, y * h, z * h];
+    const edges = [
+      [C(1, 1, -1), C(1, 1, 1)], [C(1, 1, -1), C(-1, 1, -1)], [C(1, 1, -1), C(1, -1, -1)],
+      [C(1, 1, 1), C(-1, 1, 1)], [C(-1, 1, 1), C(-1, 1, -1)], [C(-1, 1, -1), C(-1, -1, -1)],
+      [C(-1, -1, -1), C(1, -1, -1)], [C(1, -1, -1), C(1, -1, 1)], [C(1, -1, 1), C(1, 1, 1)],
+    ];
+    for (const p of onSegs(edges, nEdge, 0.01)) pts.push([...ISO([...p, 0]).slice(0, 3), 7]);
+    // Microservicios satélite (hexágono + "Y") unidos por enlaces punteados
+    const nSat = Math.round(COUNT * 0.07), nLink = Math.max(0, COUNT - pts.length - nSat);
+    const R0 = h * Math.SQRT2, RS = 2.85, rs = 0.26;
+    const sats = [Math.PI / 6, Math.PI * 5 / 6, -Math.PI / 2];
+    const satSegs = [], linkSegs = [];
+    for (const a of sats) {
+      const cx = Math.cos(a) * RS, cy = Math.sin(a) * RS;
+      const hex = Array.from({ length: 6 }, (_, k) => [cx + Math.cos(Math.PI / 2 + k * Math.PI / 3) * rs, cy + Math.sin(Math.PI / 2 + k * Math.PI / 3) * rs]);
+      satSegs.push(...ring(hex));
+      for (const k of [1, 3, 5]) satSegs.push([[cx, cy, 0], [hex[k][0], hex[k][1], 0]]);
+      linkSegs.push([[Math.cos(a) * R0 * 1.12, Math.sin(a) * R0 * 1.12, 0], [Math.cos(a) * (RS - rs * 1.25), Math.sin(a) * (RS - rs * 1.25), 0]]);
     }
-    const nEdge = Math.round(COUNT * 0.42), nGrid = Math.round(COUNT * 0.16),
-          nCore = Math.round(COUNT * 0.16), nNode = Math.round(COUNT * 0.12);
-    const nLink = COUNT - nEdge - nGrid - nCore - nNode;
-    for (let i = 0; i < nEdge; i++) {                       // aristas del cubo exterior
-      const [a, b] = E[i % 12], p = lerp3(a, b, Math.random());
-      pts.push([p[0] * h + j(.04), p[1] * h + j(.04), p[2] * h + j(.04), 0]);
-    }
-    for (let i = 0; i < nGrid; i++) {                       // retícula modular 3×3 en las caras
-      const axis = i % 3, side = Math.random() < .5 ? -1 : 1, line = (Math.random() < .5 ? -1 : 1) / 3;
-      const t = rand(-1, 1), p = [0, 0, 0];
-      p[axis] = side;
-      const o1 = (axis + 1) % 3, o2 = (axis + 2) % 3;
-      if (Math.random() < .5) { p[o1] = line; p[o2] = t; } else { p[o1] = t; p[o2] = line; }
-      pts.push([p[0] * h + j(.02), p[1] * h + j(.02), p[2] * h + j(.02), 5]);
-    }
-    for (let i = 0; i < nCore; i++) {                       // núcleo de procesamiento (rojo)
-      const [a, b] = E[i % 12], p = lerp3(a, b, Math.random());
-      pts.push([p[0] * hi + j(.04), p[1] * hi + j(.04), p[2] * hi + j(.04), 1]);
-    }
-    const nodes = [[2.25, 0, 0], [-2.25, 0, 0], [0, 2.25, 0], [0, -2.25, 0], [0, 0, 2.25], [0, 0, -2.25]];
-    for (let i = 0; i < nNode; i++) {                       // nodos satélite (servicios / APIs)
-      const c = nodes[i % 6], a = rand(0, TAU), b = Math.acos(rand(-1, 1)), r = 0.2 * Math.cbrt(Math.random());
-      pts.push([c[0] + Math.sin(b) * Math.cos(a) * r, c[1] + Math.sin(b) * Math.sin(a) * r, c[2] + Math.cos(b) * r, i % 4 ? 0 : 1]);
-    }
-    for (let i = 0; i < nLink; i++) {                       // enlaces núcleo → nodos
-      const c = nodes[i % 6], t = rand(0.38, 0.9);
-      pts.push([c[0] * t + j(.02), c[1] * t + j(.02), c[2] * t + j(.02), 5]);
-    }
-    // Vista isométrica: la diagonal del cubo mira a la cámara (silueta hexagonal)
-    return shuffle(pts.map(p => rot(p, Math.PI / 4, -Math.atan(1 / Math.SQRT2))));
+    pts.push(...tag(onSegs(satSegs, nSat, 0.008), 6));
+    // enlaces punteados: se descartan tramos para dejar "guiones"
+    const dashes = onSegs(linkSegs, nLink * 2, 0.006).filter(p => (Math.hypot(p[0], p[1]) * 9) % 1 < 0.5);
+    pts.push(...tag(fit(dashes, nLink), 1));
+    return shuffle(fit(pts, COUNT));
   }
 
-  /* ============ FIGURA 1 · SILUETA AERODINÁMICA (ala delta) ============ */
-  function shapeJet() {
+  /* ============ FIGURA 1 · NAVE INTERCEPTORA "VECTOR" (diseño original) ============
+     Ala volante en punta de flecha con paneles, cabina, derivas en las puntas,
+     toberas encendidas y estela de velocidad. Vista 3/4 superior. */
+  function shapeShip() {
     const pts = [];
-    // Plano: x = largo (nariz hacia +x), z = envergadura, y = altura
-    const nBody = Math.round(COUNT * 0.27), nWing = Math.round(COUNT * 0.3), nEdgeW = Math.round(COUNT * 0.1),
-          nFin = Math.round(COUNT * 0.07), nCan = Math.round(COUNT * 0.05), nJet = Math.round(COUNT * 0.05);
-    const nTrail = COUNT - nBody - nWing - nEdgeW - nFin - nCan - nJet;
-    const X0 = -2.0, X1 = 2.5;
-    for (let i = 0; i < nBody; i++) {                       // fuselaje (huso afilado)
-      const x = rand(X0, X1), u = (x - X0) / (X1 - X0);
-      const r = 0.36 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.92 + 0.08)), 0.75) * (u > 0.75 ? (1 - (u - 0.75) * 2.6) : 1);
-      const a = rand(0, TAU);
-      pts.push([x, Math.sin(a) * Math.max(0.04, r) * 0.85, Math.cos(a) * Math.max(0.04, r), u > 0.82 && Math.random() < .5 ? 1 : 0]);
+    // planta (x = hacia adelante, y = envergadura)
+    const HULL = [[2.55, 0], [0.75, 0.5], [-1.25, 2.3], [-1.72, 2.18], [-1.05, 0.62], [-1.42, 0],
+                  [-1.05, -0.62], [-1.72, -2.18], [-1.25, -2.3], [0.75, -0.5]];
+    const thick = (x, y) => 0.24 * Math.max(0, 1 - Math.abs(y) / 2.4) * (0.55 + 0.45 * Math.max(0, 1 - Math.abs(x - 0.4) / 2.2));
+    const canopy = (x, y) => ((x - 1.25) / 0.62) ** 2 + (y / 0.24) ** 2;
+    const panelLine = (x, y) => {
+      const a = Math.abs(y);
+      return Math.abs(((a + 0.12) / 0.62) % 1 - 0.5) > 0.44 || Math.abs((x + a * 0.9) % 0.95) < 0.05;
+    };
+    const P3 = (x, y, lift = 0) => [x, thick(x, y) + lift, y];   // (x, altura, envergadura)
+    // superficie superior con paneles
+    for (const [x, y] of fillPoly(Math.round(COUNT * 0.44), HULL, (x, y) => canopy(x, y) > 1.15)) {
+      const line = panelLine(x, y);
+      pts.push([...P3(x, y), line ? 7 : (Math.abs(y) < 0.62 ? 6 : 8)]);
     }
-    const wing = (s) => [[0.7, 0, 0.18 * s], [-1.75, 0, 0.18 * s], [-1.55, 0, 2.15 * s]];
-    for (let i = 0; i < nWing; i++) {                       // alas delta
-      const s = i % 2 ? 1 : -1, [a, b, c] = wing(s), p = inTri(a, b, c);
-      pts.push([p[0], j(.03), p[2], 0]);
+    // cabina (cristal oscuro con reflejo)
+    for (const [x, y] of fillPoly(Math.round(COUNT * 0.07), Array.from({ length: 24 }, (_, k) => [1.25 + Math.cos(k / 24 * TAU) * 0.62, Math.sin(k / 24 * TAU) * 0.24]))) {
+      const c = canopy(x, y), bump = 0.13 * Math.sqrt(Math.max(0, 1 - c));
+      const glint = Math.abs(y + 0.07) < 0.035 && x > 1.0 && x < 1.65;
+      pts.push([...P3(x, y, bump), glint ? 5 : 7]);
     }
-    for (let i = 0; i < nEdgeW; i++) {                      // borde de ataque (rojo)
-      const s = i % 2 ? 1 : -1, [a, , c] = wing(s), p = lerp3(a, c, Math.random());
-      pts.push([p[0] + j(.03), j(.03), p[2] + j(.03), 1]);
+    // contorno nítido del casco
+    pts.push(...onSegs(ring(HULL).map(([a, b]) => [P3(a[0], a[1]), P3(b[0], b[1])]), Math.round(COUNT * 0.15), 0.006).map(p => [...p, 7]));
+    // derivas verticales en las puntas de ala
+    for (const s of [1, -1]) {
+      const fin = [[-1.25, 0], [-1.72, 0], [-1.62, 0.62]];
+      for (const [x, z] of fillPoly(Math.round(COUNT * 0.03), fin)) pts.push([x, z + 0.02, s * (2.22 + z * 0.12), 8]);
+      pts.push(...onSegs(ring(fin).map(([a, b]) => [[a[0], a[1], s * (2.22 + a[1] * 0.12)], [b[0], b[1], s * (2.22 + b[1] * 0.12)]]), Math.round(COUNT * 0.015), 0.005).map(p => [...p, 7]));
     }
-    for (let i = 0; i < nFin; i++) {                        // derivas gemelas inclinadas
-      const s = i % 2 ? 1 : -1, p = inTri([-1.15, 0, 0.32 * s], [-1.95, 0, 0.32 * s], [-1.85, 0.95, 0.62 * s]);
-      pts.push([p[0], p[1], p[2], 3]);
+    // toberas: borde de salida encendido
+    const engines = [[P3(-1.05, 0.62), P3(-1.42, 0.05)], [P3(-1.05, -0.62), P3(-1.42, -0.05)]];
+    pts.push(...onSegs(engines, Math.round(COUNT * 0.05), 0.02).map(p => [...p, 1]));
+    // estela: plumas que se abren y se desvanecen hacia atrás
+    const nTrail = COUNT - pts.length;
+    for (let i = 0; i < nTrail; i++) {
+      const s = i % 2 ? 1 : -1, t = Math.pow(Math.random(), 0.7), u = Math.random();
+      const bx = -1.05 + (-1.42 + 1.05) * u, by = s * (0.62 - 0.57 * u);
+      pts.push([bx - 0.1 - t * 2.4, thick(bx, by) + j(0.02 + t * 0.1), by + j(0.02 + t * 0.18), t < 0.25 ? 1 : 5]);
     }
-    for (let i = 0; i < nCan; i++) {                        // canards
-      const s = i % 2 ? 1 : -1, p = inTri([1.55, 0, 0.25 * s], [1.05, 0, 0.25 * s], [1.05, 0, 0.85 * s]);
-      pts.push([p[0], j(.02), p[2], 0]);
-    }
-    for (let i = 0; i < nJet; i++) {                        // toberas encendidas
-      const s = i % 2 ? 1 : -1, a = rand(0, TAU), r = rand(0, 0.15);
-      pts.push([X0 - rand(0, 0.25), Math.sin(a) * r, 0.16 * s + Math.cos(a) * r, 1]);
-    }
-    for (let i = 0; i < nTrail; i++) {                      // estelas de velocidad
-      const lane = (i % 7) - 3, len = rand(0, 1);
-      pts.push([X0 - 0.35 - len * 2.6, (lane % 2) * 0.12 + j(.02), lane * 0.32 + j(.02), 5]);
-    }
-    return shuffle(pts.map(p => {
-      const q = rot([p[0] * 0.95, p[1] * 0.95, p[2] * 0.95, p[3]], -0.38, 0.8);   // vista 3/4 superior
-      return [q[0] + 0.35, q[1], q[2], q[3]];
+    return shuffle(fit(pts, COUNT).map(p => {
+      const q = rot([p[0] * 0.98, p[1] * 0.98, p[2] * 0.98, p[3]], -0.5, 0.72);
+      return [q[0] + 0.3, q[1] - 0.05, q[2], q[3]];
     }));
   }
 
-  /* ============ FIGURA 2 · GLOBO TERRÁQUEO (centrado en Sudamérica/Chile) ============ */
+  /* ============ FIGURA 2 · GLOBO TERRÁQUEO + RUTAS DESDE CHILE ============ */
   const landBits = (() => {
     try { return Uint8Array.from(atob(window.LAND_MASK || ''), ch => ch.charCodeAt(0)); } catch (_) { return new Uint8Array(0); }
   })();
   function isLand(lat, lon) {
-    if (!landBits.length) {                                // respaldo procedural si falta el mapa
-      return Math.sin(lon * 0.07) * Math.cos(lat * 0.09) + Math.cos((lon - lat) * 0.05) * 0.5 > 0.35;
-    }
+    if (!landBits.length) return Math.sin(lon * 0.07) * Math.cos(lat * 0.09) + Math.cos((lon - lat) * 0.05) * 0.5 > 0.35;
     const r = Math.min(119, Math.max(0, Math.floor((90 - lat) / 1.5)));
     const c = Math.min(239, Math.max(0, Math.floor((lon + 180) / 1.5)));
     const i = r * 240 + c;
     return (landBits[i >> 3] >> (7 - (i & 7))) & 1;
   }
   function shapeGlobe() {
-    const R = 2.45, LON0 = -66, TILT = 0.36;
+    const R = 2.45, LON0 = -66, TILT = 0.36, D2R = Math.PI / 180;
     const ct = Math.cos(TILT), st = Math.sin(TILT);
-    // Reparto parejo EN PANTALLA: grilla sobre el disco, levantada a la cara frontal
     function lattice(M) {
       const land = [], ocean = [];
       for (const [x, y2] of evenRect(M, -R, R, -R, R)) {
@@ -226,70 +245,100 @@
         if (q > R * R * 0.995) continue;
         const z2 = -Math.sqrt(R * R - q);
         const y = y2 * ct + z2 * st, z = -y2 * st + z2 * ct;
-        const lat = Math.asin(Math.max(-1, Math.min(1, y / R))) * 180 / Math.PI;
-        let lon = Math.atan2(x, -z) * 180 / Math.PI + LON0;
+        const lat = Math.asin(Math.max(-1, Math.min(1, y / R))) / D2R;
+        let lon = Math.atan2(x, -z) / D2R + LON0;
         lon = ((lon + 540) % 360) - 180;
         const L = lat > -62 && isLand(lat, lon);
-        (L ? land : ocean).push([x * (L ? 1.01 : 1), y2 * (L ? 1.01 : 1), z2 * (L ? 1.01 : 1), L ? 3 : 2]);
+        (L ? land : ocean).push([x * (L ? 1.012 : 1), y2 * (L ? 1.012 : 1), z2 * (L ? 1.012 : 1), L ? 3 : 2]);
       }
       return { land, ocean };
     }
-    const nRing = Math.round(COUNT * 0.06);
-    const nSphere = COUNT - nRing;
+    // lat/lon → punto en pantalla (inverso exacto del mapeo anterior)
+    const geo = (lat, lon, r = R) => {
+      const la = lat * D2R, lo = (lon - LON0) * D2R;
+      const x = r * Math.cos(la) * Math.sin(lo), y = r * Math.sin(la), z = -r * Math.cos(la) * Math.cos(lo);
+      return [x, y * ct - z * st, y * st + z * ct];
+    };
+    const HOME = [-33.45, -70.66];                                     // Santiago de Chile
+    const DEST = [[25.76, -80.19], [40.42, -3.7], [19.43, -99.13], [-23.55, -46.63], [4.71, -74.07], [40.71, -74.0]];
+    const nArc = 0, nCity = 0;   // globo limpio, sin elementos alrededor
+    const nSphere = COUNT - nArc - nCity;
     const probe = lattice(12000), fl = Math.max(0.05, probe.land.length / 12000), fo = Math.max(0.05, probe.ocean.length / 12000);
-    const nL = Math.round(nSphere * 0.42), nO = nSphere - nL;
+    const nL = Math.round(nSphere * 0.46), nO = nSphere - nL;
     const land = fit(lattice(Math.round(nL / fl)).land, nL);
     const ocean = fit(lattice(Math.round(nO / fo)).ocean, nO);
-    const ring = [];
-    for (let i = 0; i < nRing; i++) {                       // órbita de conexión
-      const a = (i / nRing) * TAU + j(.01), r = 3.05;
-      ring.push(rot([Math.cos(a) * r, j(.02), Math.sin(a) * r, i % 5 ? 5 : 1], 0.2, 0.32));
+    // arcos de conexión (gran círculo elevado sobre la superficie)
+    const arcs = [];
+    for (let i = 0; i < nArc; i++) {
+      const d = DEST[i % DEST.length], t = (i / nArc * DEST.length) % 1;
+      const a = geo(HOME[0], HOME[1], 1), b = geo(d[0], d[1], 1);
+      const dot = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), w = Math.acos(dot) || 1e-3;
+      const k1 = Math.sin((1 - t) * w) / Math.sin(w), k2 = Math.sin(t * w) / Math.sin(w);
+      const lift = R * (1 + 0.32 * Math.sin(Math.PI * t) * Math.min(1, w));
+      arcs.push([(a[0] * k1 + b[0] * k2) * lift, (a[1] * k1 + b[1] * k2) * lift, (a[2] * k1 + b[2] * k2) * lift, (t * 9 % 1) < 0.65 ? 1 : 5]);
     }
-    return shuffle(land.concat(ocean, ring));
+    const cities = [];
+    [HOME, ...DEST].forEach((c, ci) => {
+      for (let i = 0; i < Math.ceil(nCity / 7); i++) {
+        const p = geo(c[0] + j(1.6), c[1] + j(1.6), R * 1.02);
+        cities.push([p[0], p[1], p[2], ci === 0 ? 1 : 7]);
+      }
+    });
+    return shuffle(fit(land.concat(ocean, arcs, cities), COUNT));
   }
 
-  /* ============ FIGURA 3 · ESCUDO HEXAGONAL DE DEFENSA ============ */
+  /* ============ FIGURA 3 · ESCUDO HEXAGONAL DE DEFENSA ============
+     Doble contorno, panal de abejas (honeycomb) interior, candado con
+     ojo de cerradura y leve curvatura convexa. */
   function shapeShield() {
     const pts = [];
-    const HEX = [[0, 2.2], [1.9, 1.2], [1.9, -0.45], [0, -2.3], [-1.9, -0.45], [-1.9, 1.2]];
-    const per = (k, scale, t) => {
-      const a = HEX[k], b = HEX[(k + 1) % 6];
-      return [(a[0] + (b[0] - a[0]) * t) * scale, (a[1] + (b[1] - a[1]) * t) * scale];
-    };
-    const nOuter = Math.round(COUNT * 0.34), nInner = Math.round(COUNT * 0.14), nFill = Math.round(COUNT * 0.22),
-          nBody = Math.round(COUNT * 0.11), nArc = Math.round(COUNT * 0.06), nVert = Math.round(COUNT * 0.05);
-    const nScan = COUNT - nOuter - nInner - nFill - nBody - nArc - nVert;
-    for (let i = 0; i < nOuter; i++) {                      // contorno grueso (con volumen)
-      const [x, y] = per(i % 6, rand(0.93, 1.03), Math.random());
-      pts.push([x, y, rand(-0.18, 0.18), 4]);
-    }
-    for (let i = 0; i < nInner; i++) {                      // anillo interior rojo
-      const [x, y] = per(i % 6, 0.76, Math.random());
-      pts.push([x + j(.03), y + j(.03), j(.05), 1]);
-    }
-    const inside = (x, y, s) => {                           // punto dentro del hexágono escalado
-      for (let k = 0; k < 6; k++) {
-        const a = HEX[k], b = HEX[(k + 1) % 6];
-        if ((b[0] - a[0]) * (y / s - a[1]) - (b[1] - a[1]) * (x / s - a[0]) > 0) return false;
+    const HEX = [[0, 2.25], [1.95, 1.3], [1.95, -0.35], [0, -2.4], [-1.95, -0.35], [-1.95, 1.3]];
+    const bulge = (x, y) => -0.32 * Math.max(0, 1 - (x * x + y * y) / 9);
+    const lockZone = (x, y) => Math.abs(x) < 0.86 && y > -1.18 && y < 0.95;
+    const nRim = Math.round(COUNT * 0.24), nComb = Math.round(COUNT * 0.3), nBody = Math.round(COUNT * 0.17),
+          nShackle = Math.round(COUNT * 0.08), nNode = Math.round(COUNT * 0.04);
+    // doble contorno
+    const rimSegs = [...ring(HEX), ...ring(scalePoly(HEX, 0.9))];
+    for (const p of onSegs(rimSegs, nRim, 0.008)) pts.push([p[0], p[1], bulge(p[0], p[1]), 7]);
+    // panal interior
+    const inner = scalePoly(HEX, 0.85), s = 0.25, segs = [], seen = new Set();
+    for (let cx = -2.4; cx <= 2.4; cx += 1.5 * s) {
+      const col = Math.round((cx + 2.4) / (1.5 * s));
+      for (let cy = -2.6 + (col % 2) * Math.sqrt(3) * s / 2; cy <= 2.6; cy += Math.sqrt(3) * s) {
+        for (let k = 0; k < 6; k++) {
+          const a = [cx + s * Math.cos(k * Math.PI / 3), cy + s * Math.sin(k * Math.PI / 3)];
+          const b = [cx + s * Math.cos((k + 1) * Math.PI / 3), cy + s * Math.sin((k + 1) * Math.PI / 3)];
+          const key = Math.round((a[0] + b[0]) * 50) + ',' + Math.round((a[1] + b[1]) * 50);
+          if (seen.has(key)) continue; seen.add(key);
+          const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+          if (!inPoly(a[0], a[1], inner) || !inPoly(b[0], b[1], inner) || lockZone(mx, my)) continue;
+          segs.push([[a[0], a[1], 0], [b[0], b[1], 0]]);
+        }
       }
-      return true;
-    };
-    const fill = evenRect(nFill * 3, -1.9, 1.9, -2.3, 2.2).filter(([x, y]) => inside(x, y, 0.68) && !(Math.abs(x) < 0.72 && y > -0.95 && y < 0.78));
-    for (const [x, y] of fit(fill, nFill)) pts.push([x, y, 0.08 + j(.04), 0]);
-    for (const [x, y] of evenRect(nBody, -0.62, 0.62, -0.92, 0.0)) pts.push([x, y, j(.05), 1]);   // candado: cuerpo
-    for (let i = 0; i < nArc; i++) {                        // candado: arco
-      const a = rand(0, Math.PI), r = 0.42 + j(.05);
-      pts.push([Math.cos(a) * r, 0.02 + Math.sin(a) * r * 1.25, j(.05), 4]);
     }
-    for (let i = 0; i < nVert; i++) {                       // nodos en los vértices
-      const v = HEX[i % 6], a = rand(0, TAU), r = 0.16 * Math.sqrt(Math.random());
-      pts.push([v[0] * 1.08 + Math.cos(a) * r, v[1] * 1.08 + Math.sin(a) * r, j(.08), 5]);
+    for (const p of onSegs(segs, nComb, 0.006)) {
+      const r = Math.hypot(p[0], p[1]);
+      pts.push([p[0], p[1], bulge(p[0], p[1]), r < 1.3 ? 6 : 5]);
     }
-    for (let i = 0; i < nScan; i++) {                       // barrido de escaneo
-      const y = 0.95 + j(.02), x = rand(-1.45, 1.45);
-      pts.push([x, y, 0.04, 5]);
+    // candado: cuerpo con ojo de cerradura
+    const body = [[-0.66, 0.02], [0.66, 0.02], [0.66, -1.0], [-0.66, -1.0]];
+    const keyhole = (x, y) => Math.hypot(x, y + 0.38) < 0.15 || (Math.abs(x) < 0.06 + (-0.38 - y) * 0.12 && y < -0.38 && y > -0.75);
+    for (const [x, y] of fillPoly(Math.round(nBody * 0.72), body, (x, y) => !keyhole(x, y))) pts.push([x, y, bulge(x, y) - 0.04, 1]);
+    for (const p of onSegs(ring(body), nBody - Math.round(nBody * 0.72), 0.005)) pts.push([p[0], p[1], bulge(p[0], p[1]) - 0.05, 8]);
+    // arco del candado (banda gruesa)
+    for (let i = 0; i < nShackle; i++) {
+      const u = (i + Math.random()) / nShackle, r = 0.4 + j(0.05);
+      let x, y;
+      if (u < 0.7) { const a = (u / 0.7) * Math.PI; x = Math.cos(a) * r; y = 0.32 + Math.sin(a) * r; }
+      else { const side = u < 0.85 ? 1 : -1; x = side * r; y = 0.02 + ((u % 0.15) / 0.15) * 0.3; }
+      pts.push([x, y, bulge(x, y) - 0.03, 7]);
     }
-    return shuffle(pts.map(p => [p[0] * 0.98, p[1] * 0.98 + 0.05, p[2], p[3]]));
+    // nodos en los vértices
+    for (let i = 0; i < nNode; i++) {
+      const v = HEX[i % 6], a = rand(0, TAU), r = 0.13 * Math.sqrt(Math.random());
+      pts.push([v[0] + Math.cos(a) * r, v[1] + Math.sin(a) * r, bulge(v[0], v[1]), 1]);
+    }
+    return shuffle(fit(pts, COUNT).map(p => [p[0] * 0.98, p[1] * 0.98 + 0.06, p[2], p[3]]));
   }
 
   function shapeChaos() {
@@ -298,34 +347,36 @@
     return pts;
   }
 
-  const SHAPES = [shapeCube(), shapeJet(), shapeGlobe(), shapeShield()];
+  const SHAPES = [shapeCube(), shapeShip(), shapeGlobe(), shapeShield()];
   const CHAOS = shapeChaos();
 
   /* ---------------- PARTÍCULAS ---------------- */
   const P = CHAOS.map(c => ({
-    x: c[0], y: c[1], z: c[2], vx: 0, vy: 0, vz: 0,
-    tx: c[0], ty: c[1], tz: c[2],
-    k: rand(0.022, 0.04),                 // rigidez del resorte (individual = movimiento orgánico)
-    s: rand(0.034, 0.066),                // tamaño
-    op: rand(0.55, 1),                    // variación de opacidad
-    a: rand(0, TAU),                      // ángulo actual
-    va: reduce ? 0.004 : rand(0.018, 0.034), // velocidad angular (se RESTA → antihorario)
-    ph: rand(0, TAU),
-    seed: Math.random(),
-    col: 0, nextCol: 0, colAt: 0,         // color actual / siguiente / instante del cambio
-    ox: 0, oy: 0,                         // desplazamiento por repulsión (px)
+    x: c[0], y: c[1], z: c[2], vx: 0, vy: 0, vz: 0, tx: c[0], ty: c[1], tz: c[2],
+    k: rand(0.03, 0.055),                   // rigidez del resorte individual (movimiento orgánico)
+    s: rand(0.03, 0.058),                   // tamaño
+    op: rand(0.6, 1),                       // variación de opacidad
+    a: rand(0, TAU),                        // ángulo
+    va: reduce ? 0.004 : rand(0.026, 0.036),// velocidad angular (se RESTA → antihorario)
+    ph: rand(0, TAU), seed: Math.random(),
+    role: 0, ci: 0, r: 0, g: 0, b: 0,       // rol, índice de color y color actual (se mezcla suave)
+    ox: 0, oy: 0,                           // desplazamiento por repulsión (px)
   }));
-  P.forEach(p => { p.col = p.nextCol = ROLE[0][(p.seed * ROLE[0].length) | 0]; });
+  const pickCI = (p) => { const pal = ROLE[p.role] || ROLE[0]; return pal[(p.seed * pal.length) | 0]; };
+  P.forEach(p => { p.ci = pickCI(p); [p.r, p.g, p.b] = COLORS[p.ci]; });
+
+  // Pirámides grandes y tenues flotando en primer plano (como NEXO), solo escritorio
+  const BIG = Array.from({ length: vw0 >= 1024 ? 7 : 0 }, () => ({
+    x: rand(-7, 7), y: rand(-4, 4), z: rand(-4.5, -2), vx: rand(-.003, .003), vy: rand(-.003, .003),
+    s: rand(0.1, 0.2), a: rand(0, TAU), va: rand(0.006, 0.012), ci: [0, 7 % 12, 6, 1][Math.random() * 4 | 0], al: rand(0.18, 0.32),
+  }));
 
   /* ---------------- VISTA ---------------- */
-  const view = { ox: 0, oy: 0, tox: 0, toy: 0, sc: 1, tsc: 1, sw: 0.4, tsw: 0.4, roll: 0, dim: 1, tdim: 1, t: 0 };
+  let W = 0, H = 0, DPR = 1, focal = 600, layout = 'desktop', SIZE = 1;
+  const view = { ox: 0, oy: 0, tox: 0, toy: 0, sc: 1, tsc: 1, sw: 0.2, tsw: 0.2, roll: 0, dim: 1, tdim: 1, t: 0 };
   let current = -1, side = 'right', dimFlag = false;
-  const SWAY = [0.16, 0.22, 0.13, 0.26];   // el cubo casi no se balancea: conserva la vista isométrica
-  const SCALE = {
-    desktop: [1, 1, 1.12, 1],
-    tablet:  [1.05, 0.95, 1.08, 1.02],
-    phone:   [1.02, 0.86, 1.08, 0.98],
-  };
+  const SWAY = [0.16, 0.24, 0.12, 0.26];
+  const SCALE = { desktop: [1, 1, 1.12, 1], tablet: [1.05, 0.95, 1.08, 1.02], phone: [1.02, 0.88, 1.08, 0.98] };
 
   function applyView(instant) {
     if (current < 0) return;
@@ -334,7 +385,6 @@
       view.toy = 0;
     } else {
       view.tox = 0;
-      // En celular/tablet la figura sube al tercio superior en el hero; en el resto queda de fondo
       view.toy = side === 'top' ? -(H * 0.5 - (64 + H * (layout === 'phone' ? 0.2 : 0.22))) : -H * 0.04;
     }
     view.tsc = SCALE[layout][current];
@@ -349,17 +399,13 @@
     if (typeof opts.dim === 'boolean') dimFlag = opts.dim;
     if (idx !== current) {
       const pts = SHAPES[idx];
-      const now = performance.now();
       for (let i = 0; i < P.length; i++) {
         const p = P[i], q = pts[i];
         p.tx = q[0]; p.ty = q[1]; p.tz = q[2];
-        const pal = ROLE[q[3]] || ROLE[0];
-        p.nextCol = pal[(p.seed * pal.length) | 0];
-        p.colAt = now + rand(80, 900);                    // el color cambia escalonado (chispeo)
-        // pequeño impulso tangencial antihorario al iniciar el morph
-        p.vx += -p.y * 0.006; p.vy += p.x * 0.006;
+        p.role = q[3]; p.ci = pickCI(p);
+        p.vx += -p.y * 0.005; p.vy += p.x * 0.005;          // impulso antihorario al iniciar el morph
       }
-      if (current === 0) {                                // vuelve al giro equivalente más cercano (simetría 120°)
+      if (current === 0) {                                  // vuelve al giro equivalente más cercano (simetría 120°)
         const T3 = TAU / 3;
         let r = ((view.roll % T3) + T3) % T3;
         if (r > T3 / 2) r -= T3;
@@ -371,18 +417,70 @@
     document.dispatchEvent(new CustomEvent('shapechange', { detail: { index: idx } }));
   }
 
+  // Cambio de tema del sistema en vivo
+  const onTheme = () => { isDark = darkMQ.matches; COLORS = isDark ? DARK : LIGHT; };
+  darkMQ.addEventListener ? darkMQ.addEventListener('change', onTheme) : darkMQ.addListener(onTheme);
+
+  /* ---------------- RENDER: WebGL (o 2D de respaldo) ---------------- */
+  let gl = null, ctx = null, glRes = null, glBuf = null;
+  const LINES = new Float32Array((COUNT + 8) * 12 * 6);  // 6 segmentos × 2 vértices × (x,y,r,g,b,a)
+  function initGL() {
+    try {
+      gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+      if (!gl) return false;
+      const sh = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return s; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER,
+        'attribute vec2 p;attribute vec4 c;uniform vec2 res;varying vec4 v;' +
+        'void main(){vec2 q=p/res*2.0-1.0;gl_Position=vec4(q.x,-q.y,0.0,1.0);v=c;}'));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER,
+        'precision mediump float;varying vec4 v;void main(){gl_FragColor=vec4(v.rgb*v.a,v.a);}'));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+      gl.useProgram(prog);
+      glRes = gl.getUniformLocation(prog, 'res');
+      glBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, glBuf);
+      const aP = gl.getAttribLocation(prog, 'p'), aC = gl.getAttribLocation(prog, 'c');
+      gl.enableVertexAttribArray(aP); gl.enableVertexAttribArray(aC);
+      gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(aC, 4, gl.FLOAT, false, 24, 8);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 0);
+      canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; location.reload(); });
+      return true;
+    } catch (_) { gl = null; return false; }
+  }
+  if (!initGL()) ctx = canvas.getContext('2d');
+
+  function resize() {
+    W = innerWidth; H = innerHeight;
+    layout = W >= 1024 ? 'desktop' : W >= 640 ? 'tablet' : 'phone';
+    // WebGL dibuja líneas de 1 px de dispositivo: con DPR moderado se ven nítidas y bien marcadas
+    DPR = Math.min(window.devicePixelRatio || 1, gl ? (layout === 'desktop' ? 1.75 : 1.5) : 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    else ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    focal = layout === 'desktop' ? Math.min(W, H) * 1.2
+          : layout === 'tablet'  ? Math.min(W * 1.05, H * 0.8)
+          :                        Math.min(W * 1.32, H * 0.75);
+    SIZE = layout === 'phone' ? 1.3 : layout === 'tablet' ? 1.1 : 1;
+    applyView(true);
+  }
+
   /* ---------------- PUNTERO / TOQUE ---------------- */
-  const pointer = { x: -9999, y: -9999, R: 120, mx: 0, my: 0, smx: 0, smy: 0 };
+  const pointer = { x: -9999, y: -9999, mx: 0, my: 0, smx: 0, smy: 0 };
   addEventListener('pointermove', (e) => {
     pointer.x = e.clientX; pointer.y = e.clientY;
     if (e.pointerType === 'mouse') { pointer.mx = e.clientX / W * 2 - 1; pointer.my = e.clientY / H * 2 - 1; }
   }, { passive: true });
   addEventListener('pointerdown', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
-  const clearPointer = (e) => { if (!e || e.pointerType !== 'mouse') { pointer.x = pointer.y = -9999; } };
+  const clearPointer = (e) => { if (!e || e.pointerType !== 'mouse') pointer.x = pointer.y = -9999; };
   addEventListener('pointerup', clearPointer, { passive: true });
   addEventListener('pointercancel', clearPointer, { passive: true });
   document.addEventListener('mouseleave', () => { pointer.x = pointer.y = -9999; pointer.mx = pointer.my = 0; });
-  // En táctil el scroll dispara pointercancel: usamos touchmove para seguir el dedo
   addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) { pointer.x = t.clientX; pointer.y = t.clientY; } }, { passive: true });
   addEventListener('touchend', () => { pointer.x = pointer.y = -9999; }, { passive: true });
 
@@ -395,125 +493,165 @@
   /* ---------------- BUCLE ---------------- */
   const C120 = Math.cos(TAU / 3), S120 = Math.sin(TAU / 3);
   const TILT = 0.38, TH = 0.95, TB = 0.4;     // base elíptica, alto del ápice, bajada de la base
-  let lastT = 0, perfAcc = 0, perfN = 0, perfChecks = 0;
+  let nl = 0;
+  const L = LINES;
+  // Agrega una pirámide de alambre (6 aristas) al búfer de líneas
+  function pushPyr(px, py, r, a, R, G, B, al) {
+    const c = Math.cos(a), s = Math.sin(a);
+    const c1 = c * C120 - s * S120, s1 = s * C120 + c * S120;
+    const c2 = c1 * C120 - s1 * S120, s2 = s1 * C120 + c1 * S120;
+    const by0 = py + r * TB, rt = r * TILT;
+    const Ax = px + c * r, Ay = by0 + s * rt, Bx = px + c1 * r, By = by0 + s1 * rt;
+    const Cx = px + c2 * r, Cy = by0 + s2 * rt, Dy = py - r * TH;
+    let o = nl * 6;
+    const v = (x, y) => { L[o] = x; L[o + 1] = y; L[o + 2] = R; L[o + 3] = G; L[o + 4] = B; L[o + 5] = al; o += 6; };
+    v(Ax, Ay); v(Bx, By); v(Bx, By); v(Cx, Cy); v(Cx, Cy); v(Ax, Ay);
+    v(Ax, Ay); v(px, Dy); v(Bx, By); v(px, Dy); v(Cx, Cy); v(px, Dy);
+    nl += 12;
+  }
+  // Respaldo 2D: agrupa por color cuantizado para pocas llamadas a stroke()
+  const LEV = [0.15, 0.3, 0.45, 0.6, 0.75, 0.9];
+  const buckets = Array.from({ length: 12 * LEV.length }, () => []);
+  function drawPyr2D(px, py, r, a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    const c1 = c * C120 - s * S120, s1 = s * C120 + c * S120;
+    const c2 = c1 * C120 - s1 * S120, s2 = s1 * C120 + c1 * S120;
+    const by0 = py + r * TB, rt = r * TILT;
+    const Ax = px + c * r, Ay = by0 + s * rt, Bx = px + c1 * r, By = by0 + s1 * rt;
+    const Cx = px + c2 * r, Cy = by0 + s2 * rt, Dy = py - r * TH;
+    ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.lineTo(Cx, Cy); ctx.lineTo(Ax, Ay);
+    ctx.lineTo(px, Dy); ctx.lineTo(Bx, By); ctx.moveTo(px, Dy); ctx.lineTo(Cx, Cy);
+  }
 
+  let lastT = 0, perfAcc = 0, perfN = 0, perfChecks = 0;
   function frame(t) {
     requestAnimationFrame(frame);
     if (hidden) { lastT = 0; return; }
     const dt = lastT ? Math.min(3, Math.max(0.25, (t - lastT) / 16.667)) : 1;
     lastT = t;
-
-    // Ajuste adaptativo: si el equipo no sostiene ~45 FPS, se dibujan menos triángulos
-    if (perfChecks < 6) {
+    if (perfChecks < 6) {                                       // ajuste adaptativo de cantidad
       perfAcc += dt; perfN++;
       if (perfN === 90) {
-        if (perfAcc / perfN > 1.35 && active > 650) active = Math.round(active * 0.8);
+        if (perfAcc / perfN > 1.35 && active > 1000) active = Math.round(active * 0.8);
         perfAcc = 0; perfN = 0; perfChecks++;
       }
     }
 
     const e = (k) => 1 - Math.pow(1 - k, dt);
-    const kv = e(0.08);
+    const kv = e(0.08), kc = e(0.06);
     view.ox += (view.tox - view.ox) * kv;
     view.oy += (view.toy - view.oy) * kv;
     view.sc += (view.tsc - view.sc) * kv;
     view.sw += (view.tsw - view.sw) * e(0.05);
     view.dim += (view.tdim - view.dim) * e(0.06);
-    view.t += reduce ? 0 : 0.0042 * dt;
-    // Cubo: giro lento ANTIHORARIO de la silueta hexagonal; el resto vuelve a 0
-    if (current === 0 && !reduce) view.roll += 0.0022 * dt;
+    view.t += reduce ? 0 : 0.0045 * dt;
+    if (current === 0 && !reduce) view.roll += 0.0022 * dt;   // cubo: giro antihorario de la silueta
     else view.roll += (0 - view.roll) * e(0.04);
-    pointer.smx += (pointer.mx - pointer.smx) * e(0.06);
-    pointer.smy += (pointer.my - pointer.smy) * e(0.06);
+    pointer.smx += (pointer.mx - pointer.smx) * e(0.07);
+    pointer.smy += (pointer.my - pointer.smy) * e(0.07);
 
-    const tiltK = current === 0 ? 0.3 : 0.55;
+    const tiltK = current === 0 ? 0.3 : 0.6;
     const ry = Math.sin(view.t) * view.sw + (finePointer ? pointer.smx * tiltK : 0);
     const rx = (finePointer ? pointer.smy * 0.35 : 0) + Math.sin(view.t * 0.7) * view.sw * 0.25;
     const cyw = Math.cos(ry), syw = Math.sin(ry), cxp = Math.cos(rx), sxp = Math.sin(rx);
     const cr = Math.cos(view.roll), sr = Math.sin(view.roll);
     const cx0 = W / 2 + view.ox, cy0 = H / 2 + view.oy;
-    const damp = Math.pow(0.86, dt);
-    const now = performance.now();
-    const R = layout === 'desktop' ? 125 : 90, R2 = R * R;
-    const breathe = 0.022, tt = t * 0.001;
-
-    for (let b = 0; b < buckets.length; b++) buckets[b].length = 0;
+    const damp = Math.pow(0.84, dt);
+    const Rr = layout === 'desktop' ? 125 : 90, R2 = Rr * Rr;
+    const breathe = 0.018, tt = t * 0.001;
+    const kRep = e(0.18), kRel = e(0.06);
+    const bright = isDark ? 1.12 : 0.92;
+    const sizeK = SIZE * (gl ? 1 : 1);
+    nl = 0;
+    if (!gl) for (let b = 0; b < buckets.length; b++) buckets[b].length = 0;
 
     for (let i = 0; i < active; i++) {
       const p = P[i];
-      // 1 · Resorte amortiguado hacia la figura
+      // 1 · resorte amortiguado hacia la figura
       const k = p.k * dt;
       p.vx = (p.vx + (p.tx - p.x) * k) * damp;
       p.vy = (p.vy + (p.ty - p.y) * k) * damp;
       p.vz = (p.vz + (p.tz - p.z) * k) * damp;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-
-      // 2 · Rotación ANTIHORARIA continua sobre su propio eje
+      // 2 · giro ANTIHORARIO continuo sobre su propio eje
       p.a -= p.va * dt;
-      if (now >= p.colAt) p.col = p.nextCol;
+      // color: mezcla suave hacia el color destino (cambio de figura o de tema)
+      const C = COLORS[p.ci];
+      p.r += (C[0] - p.r) * kc; p.g += (C[1] - p.g) * kc; p.b += (C[2] - p.b) * kc;
 
-      // 3 · Proyección 3D → pantalla
+      // 3 · proyección
       let x = (p.x + Math.sin(tt + p.ph) * breathe) * view.sc;
       let y = (p.y + Math.cos(tt * 0.8 + p.ph) * breathe) * view.sc;
-      let z = p.z * view.sc;
-      const xr = x * cr - y * sr; y = x * sr + y * cr; x = xr;          // roll (giro en pantalla)
-      const x1 = x * cyw + z * syw; let z1 = -x * syw + z * cyw;        // yaw
-      const y1 = y * cxp - z1 * sxp; z1 = y * sxp + z1 * cxp;           // pitch
+      const z = p.z * view.sc;
+      const xr = x * cr - y * sr; y = x * sr + y * cr; x = xr;
+      const x1 = x * cyw + z * syw; let z1 = -x * syw + z * cyw;
+      const y1 = y * cxp - z1 * sxp; z1 = y * sxp + z1 * cxp;
       const d = z1 + CAM;
       if (d < 0.6) continue;
       const f = focal / d;
       let px = cx0 + x1 * f, py = cy0 - y1 * f;
 
-      // 4 · Repulsión suave con cursor / dedo
+      // 4 · repulsión suave
       const dx = px + p.ox - pointer.x, dy = py + p.oy - pointer.y, q = dx * dx + dy * dy;
-      let fx = 0, fy = 0;
       if (q < R2 && q > 0.01) {
-        const dist = Math.sqrt(q), force = (R - dist) / R;
-        fx = dx / dist * force * 46; fy = dy / dist * force * 46;
-        p.a -= force * 0.07 * dt;                                        // acelera el giro antihorario
+        const dist = Math.sqrt(q), force = (Rr - dist) / Rr;
+        p.ox += (dx / dist * force * 46 - p.ox) * kRep;
+        p.oy += (dy / dist * force * 46 - p.oy) * kRep;
+        p.a -= force * 0.07 * dt;
+      } else if (p.ox || p.oy) {
+        p.ox -= p.ox * kRel; p.oy -= p.oy * kRel;
+        if (Math.abs(p.ox) + Math.abs(p.oy) < 0.05) p.ox = p.oy = 0;
       }
-      p.ox += (fx - p.ox) * e(fx || fy ? 0.18 : 0.06);
-      p.oy += (fy - p.oy) * e(fx || fy ? 0.18 : 0.06);
       px += p.ox; py += p.oy;
       if (px < -30 || px > W + 30 || py < -30 || py > H + 30) continue;
 
-      // 5 · Opacidad: profundidad (cara trasera tenue) × variación × atenuación de sección
+      // 5 · opacidad: profundidad × variación × atenuación de sección
       const depth = Math.max(0, Math.min(1, (CAM + 2.8 - d) / 5.4));
-      const alpha = depth * p.op * view.dim;
-      if (alpha < 0.07) continue;
-      let lv = Math.round(alpha * (NL - 1) / 0.95);
-      if (lv > NL - 1) lv = NL - 1;
-      buckets[p.col * NL + lv].push(px, py, p.s * f * SIZE, p.a);
+      let alpha = depth * p.op * view.dim * bright;
+      if (alpha < 0.06) continue;
+      if (alpha > 1) alpha = 1;
+      const r = p.s * f * sizeK;
+      if (gl) pushPyr(px * DPR, py * DPR, r * DPR, p.a, p.r / 255, p.g / 255, p.b / 255, alpha);
+      else {
+        let lv = Math.round(alpha * (LEV.length - 1));
+        buckets[p.ci * LEV.length + lv].push(px, py, r, p.a);
+      }
     }
 
-    // 6 · Dibujo agrupado: una sola ruta por color/opacidad
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = layout === 'desktop' ? 0.95 : 0.85;
-    for (let bI = 0; bI < buckets.length; bI++) {
-      const B = buckets[bI];
-      if (!B.length) continue;
-      ctx.beginPath();
-      for (let n = 0; n < B.length; n += 4) {
-        const px = B[n], py = B[n + 1], r = B[n + 2], a = B[n + 3];
-        // Pirámide de alambre sobre eje vertical (como en NEXO)
-        const c = Math.cos(a), s = Math.sin(a);
-        const c1 = c * C120 - s * S120, s1 = s * C120 + c * S120;
-        const c2 = c1 * C120 - s1 * S120, s2 = s1 * C120 + c1 * S120;
-        const by0 = py + r * TB, rt = r * TILT;
-        const Ax = px + c * r,  Ay = by0 + s * rt;
-        const Bx = px + c1 * r, By = by0 + s1 * rt;
-        const Cx = px + c2 * r, Cy = by0 + s2 * rt;
-        const Dy = py - r * TH;
-        ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.lineTo(Cx, Cy); ctx.lineTo(Ax, Ay);
-        ctx.lineTo(px, Dy); ctx.lineTo(Bx, By);
-        ctx.moveTo(px, Dy); ctx.lineTo(Cx, Cy);
+    // pirámides grandes tenues (parallax con el mouse)
+    for (const b of BIG) {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.a -= b.va * dt;
+      if (b.x > 7.5) b.x = -7.5; if (b.x < -7.5) b.x = 7.5;
+      if (b.y > 4.5) b.y = -4.5; if (b.y < -4.5) b.y = 4.5;
+      const f = focal / (b.z + CAM);
+      const px = W / 2 + (b.x + pointer.smx * 0.6) * f, py = H / 2 - (b.y - pointer.smy * 0.4) * f;
+      const C = COLORS[b.ci];
+      if (gl) pushPyr(px * DPR, py * DPR, b.s * f * DPR, b.a, C[0] / 255, C[1] / 255, C[2] / 255, b.al * (isDark ? 0.7 : 0.5));
+    }
+
+    if (gl) {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(glRes, canvas.width, canvas.height);
+      if (nl) {
+        gl.bufferData(gl.ARRAY_BUFFER, LINES.subarray(0, nl * 6), gl.STREAM_DRAW);
+        gl.drawArrays(gl.LINES, 0, nl);
       }
-      ctx.strokeStyle = STYLES[(bI / NL) | 0][bI % NL];
-      ctx.stroke();
+    } else {
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = layout === 'desktop' ? 0.9 : 0.8;
+      for (let bI = 0; bI < buckets.length; bI++) {
+        const B = buckets[bI];
+        if (!B.length) continue;
+        ctx.beginPath();
+        for (let n = 0; n < B.length; n += 4) drawPyr2D(B[n], B[n + 1], B[n + 2], B[n + 3]);
+        const c = COLORS[(bI / LEV.length) | 0];
+        ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},${LEV[bI % LEV.length]})`;
+        ctx.stroke();
+      }
     }
   }
   requestAnimationFrame(frame);
 
-  window.TriangleEngine = { setShape, get current() { return current; } };
+  window.TriangleEngine = { setShape, get current() { return current; }, get renderer() { return gl ? 'webgl' : '2d'; } };
 })();
