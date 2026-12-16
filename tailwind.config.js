@@ -5,6 +5,7 @@ module.exports = {
     extend: {
       colors: {
         stoneBg: 'rgb(var(--bg) / <alpha-value>)',
+        raised: 'rgb(var(--raised) / <alpha-value>)',
         stoneSurface: 'rgb(var(--surface) / <alpha-value>)',
         stoneBorder: 'rgb(var(--border) / <alpha-value>)',
         ink: 'rgb(var(--ink) / <alpha-value>)',
