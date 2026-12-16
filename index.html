@@ -1,386 +1,392 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recyberseg - Líderes en Ciberseguridad con IA Avanzada</title>
-    <meta name="description" content="Servicios profesionales de ciberseguridad, auditorías de seguridad, monitoreo de redes y consultoría especializada. Protegemos tu infraestructura digital.">
-    <meta name="keywords" content="ciberseguridad, seguridad informatica, auditoria seguridad, monitoreo redes, IoT security">
-<link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" />
-<link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
-<link rel="shortcut icon" href="favicon/favicon.ico" />
-<link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
-<meta name="apple-mobile-web-app-title" content="Ciberseg" />
-<link rel="manifest" href="favicon/site.webmanifest" />
-    <!-- Preload LCP: imagen de fondo del hero -->
-    <link rel="preload" as="image" href="fotos/fondo.webp" fetchpriority="high">
-    <!-- Preconnect para recursos externos críticos -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://recyberseg-default-rtdb.firebaseio.com">
-    <!-- DNS Prefetch para recursos que se usarán más tarde -->
-    <link rel="dns-prefetch" href="//www.gstatic.com">
-    <link rel="dns-prefetch" href="//wa.me">  
-    <!-- OPTIMIZACIÓN: Carga asíncrona de CSS para no bloquear el renderizado -->
-    <link rel="stylesheet" href="styles.css">  
-    <!-- OPTIMIZACIÓN: Carga asíncrona de la fuente para no bloquear el renderizado -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;600;700&display=swap" rel="stylesheet"></noscript>
-    <!-- Iconos SVG inline (reemplaza Font Awesome ~14.8 KiB CSS + fuentes) -->
-    <style>.fas,.fab{display:inline-flex;align-items:center;justify-content:center;width:1em;height:1em;vertical-align:-.125em}.fas svg,.fab svg{width:1em;height:1em;fill:currentColor}</style>
-    <!-- Precarga del archivo JavaScript principal -->
-    <link rel="preload" href="menu-script.js" as="script">
-    <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BYTEFORJA — Creación de Páginas Web, Sistemas & Ciberseguridad</title>
+  <meta name="description" content="Creamos páginas web, sistemas informáticos a medida, plataformas cloud/SaaS, e-commerce y automatización. Como línea complementaria: ciberseguridad, pentesting y auditoría web." />
+  <meta name="keywords" content="creación de páginas web, desarrollo web Chile, sistemas a medida, SaaS, e-commerce, automatización, n8n, ciberseguridad, pentesting, auditoría web" />
+  <meta name="theme-color" content="#F2F0EC" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#06070A" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <meta property="og:title" content="BYTEFORJA — Forjamos software: web, sistemas & ciberseguridad" />
+  <meta property="og:description" content="Páginas web, sistemas y plataformas digitales a la medida, con código seguro desde el origen." />
+  <meta property="og:type" content="website" />
+
+  <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+  <link rel="shortcut icon" href="favicon/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="favicon/site.webmanifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS compilado con Tailwind (npm run build:css) -->
+  <link rel="stylesheet" href="assets/css/landing.css" />
 </head>
-<body>
-    <header class="header">
-        <nav class="navbar">
-            <div class="nav-container">
-                <div class="nav-logo">
-                    <h2>RECYBERSEG</h2>
-                </div>    
-                <div class="nav-toggle" id="mobile-menu">
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                </div>           
-                <ul class="nav-menu" id="nav-menu">
-                    <li class="nav-item">
-                        <a href="#inicio" class="nav-link">Inicio</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#servicios" class="nav-link">Servicios</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#contacto" class="nav-link">Contacto</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#contacto" class="nav-link">Suscripción</a>
-                    </li>
-                </ul>
-                
-                <div class="search-container">
-                    <input type="text" class="search-input" placeholder="Buscar...">
-                    <button class="search-btn" aria-label="Buscar">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </div>
-                <!-- Contador de Visitas -->
-                <div class="visitor-counter-container">
-                     <i class="fas fa-eye"></i>
-                     <span id="visitor-count"></span>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <main>
-        <section id="inicio" class="hero">
-            <div class="hero-content">
-                <h1 class="hero-title">
-                    LÍDERES EN CIBERSEGURIDAD CON IA<br>
-                    AVANZADA Y DISEÑO WEB.
-                </h1>
-                <p class="hero-description">
-                    En un mundo cada vez más conectado, garantizar la seguridad digital y tecnológica es crucial. 
-                    Nuestro conjunto integral de servicios, que abarca desde auditorías de seguridad y monitoreo 
-                    de redes hasta consultoría especializada en ciberseguridad, está diseñado para proteger tus 
-                    activos más valiosos. Con experiencia en ingeniería informática y soluciones innovadoras en 
-                    IoT e inteligencia artificial, ofrecemos herramientas y estrategias personalizadas que 
-                    fortalecen la protección de tu infraestructura digital, reducen riesgos y aseguran el 
-                    cumplimiento de los estándares más exigentes. Tu seguridad es nuestra prioridad.
-                </p>
-            </div>
-        </section>
-        <section class="main-services">
-            <div class="container">
-                <h2>Soluciones de Seguridad</h2>
-                <p>Implementamos estrategias robustas para mitigar riesgos cibernéticos, protegiendo datos y redes contra amenazas avanzadas.</p>
-                
-                <div class="services-grid">
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <!-- OPTIMIZACIÓN: Carga diferida y dimensiones para evitar saltos de layout -->
-                            <img src="fotos/auditorias1.webp" alt="Auditorías de Seguridad" loading="lazy" width="240" height="240">
-                        </div>
-                        <h3>1. Auditorías de Seguridad</h3>
-                        <p>Evaluación completa de tu infraestructura digital</p>
-                        <span class="service-price">$0</span>
-                    </div>
-                    
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <!-- OPTIMIZACIÓN: Carga diferida y dimensiones para evitar saltos de layout -->
-                                                        <img src="fotos/monitoreo2.webp" alt="Monitoreo de Redes" loading="lazy" width="240" height="240">
-                        </div>
-                        <h3>2. Monitoreo de Redes</h3>
-                        <p>Supervisión 24/7 de tu red corporativa</p>
-                        <span class="service-price">$0</span>
-                    </div>            
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <!-- OPTIMIZACIÓN: Carga diferida y dimensiones para evitar saltos de layout -->
-                            <img src="fotos/consultoria3.webp" alt="Consultoría en Ciberseguridad" class="consultoria-img" loading="lazy" width="280" height="158">
-                        </div>
-                        <h3>3. Consultoría en Ciberseguridad</h3>
-                        <p>Asesoramiento experto personalizado</p>
-                        <span class="service-price">$0</span>
-                    </div>
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <!-- OPTIMIZACIÓN: Carga diferida y dimensiones para evitar saltos de layout -->
-                            <img src="fotos/implementacion4.webp" alt="Implementación de Sistemas de Seguridad" loading="lazy" width="240" height="240">
-                        </div>
-                        <h3>4. Implementación de Sistemas de Seguridad</h3>
-                        <p>Configuración de sistemas de seguridad</p>
-                        <span class="service-price">$0</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section id="servicios" class="iot-section">
-            <div class="container">
-                <h2>Servicios de Seguridad IoT</h2>
-                <p class="iot-description">
-                    Los dispositivos IoT conectan el mundo físico y digital, pero también abren nuevas puertas para los atacantes. 
-                    Este servicio asegura la protección de dispositivos inteligentes, redes y datos asociados a través de soluciones 
-                    personalizadas para entornos IoT. Esto incluye dispositivos industriales, domésticos, de salud, transporte y más.
-                </p>   
-                <div class="iot-services">
-                    <div class="iot-card">
-                        <div class="iot-image">
-                            </div>
-                        <h3>1. Evaluación de Vulnerabilidades IoT</h3>
-                        <div class="iot-details">
-                            <p><strong>Identificación de posibles brechas en dispositivos, firmware y protocolos de comunicación.</strong></p>
-                            <ul>
-                                <li>Pruebas de penetración específicas para dispositivos IoT</li>
-                                <li><strong>Beneficios:</strong></li>
-                                <li>Identificación proactiva de riesgos antes de que sean explotados</li>
-                                <li>Informes detallados con soluciones recomendadas</li>
-                            </ul>
-                        </div>
-                        <button class="cta-button">Elegir Producto</button>
-                    </div>
-                    <div class="iot-card">
-                        <div class="iot-image">
-                            </div>
-                        <h3>2. Implementación de Sistemas de Seguridad IoT</h3>
-                        <div class="iot-details">
-                            <p><strong>Configuración de firewalls, cifrado de datos y herramientas de autenticación para dispositivos conectados.</strong></p>
-                            <ul>
-                                <li>Segmentación de redes para aislar dispositivos IoT vulnerables</li>
-                                <li><strong>Beneficios:</strong></li>
-                                <li>Reducción de superficies de ataque en la red IoT</li>
-                                <li>Protección robusta contra accesos no autorizados y ataques DDoS</li>
-                            </ul>
-                        </div>
-                        <button class="cta-button">Elegir Producto</button>
-                    </div>
-                    <div class="iot-card">
-                        <div class="iot-image">
-                            </div>
-                        <h3>3. Monitoreo y Respuesta en Tiempo Real</h3>
-                        <div class="iot-details">
-                            <p><strong>Supervisión constante del tráfico y comportamiento de los dispositivos IoT. Detección y mitigación de amenazas en tiempo real.</strong></p>
-                            <ul>
-                                <li><strong>Beneficios:</strong></li>
-                                <li>Minimización de interrupciones en el funcionamiento de dispositivos críticos</li>
-                                <li>Respuesta inmediata a intentos de explotación de vulnerabilidades</li>
-                            </ul>
-                        </div>
-                        <button class="cta-button">Elegir Producto</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section class="mission-vision">
-            <div class="container">
-                <h2>Lineamientos y Directrices</h2>
-                
-                <div class="mv-grid">
-                    <div class="mv-card">
-                        <h3>Misión</h3>
-                        <p>
-                            Proteger y fortalecer el ecosistema digital de nuestros clientes mediante soluciones innovadoras, 
-                            confiables y personalizadas en ciberseguridad, ingeniería informática y tecnología IoT. 
-                            Nos comprometemos a garantizar la integridad, disponibilidad y confidencialidad de sus datos, 
-                            impulsando un entorno más seguro y preparado para enfrentar los desafíos del mundo digital.
-                        </p>
-                    </div> 
-                    <div class="mv-card">
-                        <h3>Visión</h3>
-                        <p>
-                            Ser reconocidos como líderes en soluciones tecnológicas de seguridad digital, destacándonos por 
-                            nuestra innovación, profesionalismo y capacidad de adaptación a las necesidades cambiantes del mercado. 
-                            Aspiramos a construir un mundo digital más seguro, donde la tecnología y la confianza vayan de la mano, 
-                            y donde las organizaciones y personas puedan prosperar sin preocuparse por amenazas tecnológicas.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-        <section id="contacto" class="contact-section">
-            <div class="container">
-                <div class="contact-content-wrapper">
-                    <!-- Información de contacto (izquierda en PC, arriba en móvil) -->
-                    <div class="contact-info-wrapper">
-                        <h3>Información de Contacto</h3>
-                        <div class="contact-info-items">
-                            <div class="contact-item">
-                                <i class="fas fa-map-marker-alt"></i>
-                                <span>La Serena, Chile</span>
-                            </div>
-                            <div class="contact-item">
-                                <i class="fas fa-envelope"></i>
-                                <span>danielfigueroa1879@gmail.com</span>
-                            </div>
-                            <div class="contact-item">
-                                <i class="fas fa-phone"></i>
-                                <span>959978963</span>
-                            </div>
-                            <div class="contact-item whatsapp-item">
-                                <i class="fab fa-whatsapp"></i>
-                                <a href="https://wa.me/qr/KQFJFHZLQRHXE1" target="_blank" rel="noopener noreferrer">
-                                    <span>WhatsApp</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>     
-                    <!-- Formulario (derecha en PC, abajo en móvil) -->
-                    <div class="contact-form-wrapper">
-                        <h2>Formulario de Inscripción</h2>
-                        
-                        <form name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="https://cyberseg.netlify.app/gracias.html" class="newsletter-form" id="contact-form">
-                            <!-- Campo oculto requerido por Netlify -->
-                            <input type="hidden" name="form-name" value="contact" />
-                            
-                            <!-- Campo honeypot oculto para prevenir spam -->
-                            <p style="display: none;">
-                                <label>No llenes este campo si eres humano: <input name="bot-field" /></label>
-                            </p>
-                            
-                            <input type="text" name="nombre" placeholder="Nombre" maxlength="100" required>
-                            <input type="email" name="email" placeholder="Email" required maxlength="100">
-                            <input type="tel" name="telefono" placeholder="Teléfono" maxlength="20">
-                            <input type="text" name="asunto" placeholder="Asunto" maxlength="200">
-                            <textarea name="mensaje" placeholder="Escribe aquí..." rows="5" required maxlength="1000"></textarea>
-                            
-                            <button type="submit" id="submit-btn">Suscribirse</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <h3>RECYBERSEG</h3>
-                    <p>+569 59978963</p>
-                    <div class="social-links">
-                        <a href="https://wa.me/qr/KQFJFHZLQRHXE1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                        <a href="https://www.linkedin.com/in/danieleliasfigueroachacama/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-                        <a href="#" onclick="window.print(); return false;" aria-label="Imprimir"><i class="fas fa-print"></i></a>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="footer-bottom">
-                <p>&copy;2026 by RECYBERSEG.</p>
-                <div class="signature">
-                    <p><strong>Daniel Figueroa Ch.</strong></p>
-                    <p>Ingeniero en Informática & Ciberseguridad.</p>
-                </div>
-            </div>
+<body class="bg-stone-grain font-sans text-ink antialiased selection:bg-cobalt selection:text-white">
+
+  <!-- Lienzo de triángulos (fondo fijo, no intercepta clics) -->
+  <canvas id="triangle-canvas" aria-hidden="true"></canvas>
+
+  <a href="#inicio" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-stoneBg">Saltar al contenido</a>
+
+  <!-- ================= NAVEGACIÓN ================= -->
+  <header id="navbar" class="glass-warm fixed inset-x-0 top-0 z-40">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[4.5rem] sm:px-6 lg:px-8">
+      <a href="#inicio" class="group flex min-w-0 items-center gap-2.5" aria-label="BYTEFORJA — inicio">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink text-stoneBg shadow-sm transition-colors group-hover:bg-cobalt">
+          <svg class="h-5 w-5 transition-transform duration-700 group-hover:-rotate-[120deg]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="12 3 21 19 3 19" /></svg>
+        </span>
+        <span class="flex min-w-0 flex-col">
+          <span class="font-display text-base font-extrabold leading-none tracking-tight sm:text-lg">BYTE<span class="text-crimson">/</span>FORJA</span>
+          <span class="mt-0.5 hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-widest text-inkMuted sm:block">Web · Sistemas · Cybersec</span>
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-7 text-sm font-medium text-inkMuted lg:flex" aria-label="Principal">
+        <a href="#servicios" class="transition-colors hover:text-ink">Desarrollo Web</a>
+        <a href="#velocidad" class="transition-colors hover:text-ink">Rendimiento</a>
+        <a href="#global" class="transition-colors hover:text-ink">Infraestructura</a>
+        <a href="#proceso" class="transition-colors hover:text-ink">Proceso</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <!-- Interruptor de enfoque: Web Dev (principal) / Cybersec (alternativa) -->
+        <div class="mode-switch" role="group" aria-label="Enfoque">
+          <button type="button" class="mode-opt is-on" data-mode="web" aria-pressed="true">
+            <span class="h-1.5 w-1.5 rounded-full bg-cobalt"></span><span>Web</span>
+          </button>
+          <button type="button" class="mode-opt" data-mode="sec" aria-pressed="false">
+            <span class="h-1.5 w-1.5 rounded-full bg-crimson"></span><span>Cyber<span class="hidden sm:inline">sec</span></span>
+          </button>
         </div>
+        <a href="#contacto" class="hidden rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-stoneBg shadow-sm transition-colors hover:bg-cobalt sm:inline-flex">Cotizar</a>
+        <button id="menu-btn" type="button" class="flex h-10 w-10 items-center justify-center rounded-xl border border-stoneBorder bg-stoneSurface/80 lg:hidden" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+          <svg id="menu-open" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg>
+          <svg id="menu-close" class="hidden h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú móvil -->
+    <div id="mobile-menu" class="hidden border-t border-stoneBorder/70 lg:hidden">
+      <nav class="mx-auto flex max-w-7xl flex-col px-4 py-3 text-base font-medium sm:px-6" aria-label="Móvil">
+        <a href="#servicios" class="rounded-lg px-2 py-3 hover:bg-stoneSurface">Desarrollo Web &amp; Sistemas</a>
+        <a href="#velocidad" class="rounded-lg px-2 py-3 hover:bg-stoneSurface">Rendimiento &amp; Velocidad</a>
+        <a href="#global" class="rounded-lg px-2 py-3 hover:bg-stoneSurface">Infraestructura Global</a>
+        <a href="#proceso" class="rounded-lg px-2 py-3 hover:bg-stoneSurface">Cómo trabajamos</a>
+        <a href="#ciberseguridad" class="flex items-center gap-2 rounded-lg px-2 py-3 hover:bg-stoneSurface"><span class="h-1.5 w-1.5 rounded-full bg-crimson"></span>Ciberseguridad <span class="rounded border border-stoneBorder px-1.5 font-mono text-[10px] text-inkMuted">ALT</span></a>
+        <a href="#contacto" class="mt-2 rounded-xl bg-ink px-4 py-3 text-center font-semibold text-stoneBg">Cotizar proyecto</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= DOCK FLOTANTE DE MORFOLOGÍA ================= -->
+  <div class="dock-wrap fixed inset-x-0 bottom-0 z-30 flex justify-center px-3">
+    <div class="glass-warm flex w-full max-w-xl items-center gap-1 rounded-2xl border border-stoneBorder p-1.5 shadow-lg">
+      <span class="hidden px-2.5 font-mono text-[10px] uppercase tracking-wider text-inkMuted md:inline-block">Morfología ↺</span>
+      <div class="grid flex-1 grid-cols-4 gap-1">
+        <button type="button" class="shape-btn active" data-shape="0" aria-label="Figura: red web modular">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><path d="M12 12l8.66-5M12 12v10M12 12L3.34 7"/></svg>
+          <span><span class="hidden sm:inline">01. </span>Web</span>
+        </button>
+        <button type="button" class="shape-btn" data-shape="1" aria-label="Figura: velocidad">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 12L9 5v4H2l3 3-3 3h7v4z"/></svg>
+          <span><span class="hidden sm:inline">02. </span>Velocidad</span>
+        </button>
+        <button type="button" class="shape-btn" data-shape="2" aria-label="Figura: mundo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19"/></svg>
+          <span><span class="hidden sm:inline">03. </span>Mundo</span>
+        </button>
+        <button type="button" class="shape-btn sec" data-shape="3" aria-label="Figura: escudo de ciberseguridad">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span><span class="hidden sm:inline">04. </span>Escudo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="relative z-10">
+
+    <!-- ================= 1 · HERO (FOCO #1: CREACIÓN WEB & SISTEMAS) ================= -->
+    <section id="inicio" data-shape="0" data-side="right" data-side-mobile="top"
+             class="flex min-h-[100svh] items-end pb-24 pt-20 sm:pt-24 lg:items-center lg:pb-16">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <!-- espacio para que la figura respire arriba en celular/tablet -->
+        <div class="h-[38svh] sm:h-[42svh] lg:hidden" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div class="space-y-5 sm:space-y-6 lg:col-span-7">
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-stoneBorder bg-stoneSurface/90 px-3.5 py-1.5">
+              <span class="h-2 w-2 animate-pulse rounded-full bg-cobalt"></span>
+              <span class="font-mono text-[10.5px] font-medium uppercase tracking-widest sm:text-xs">Creación de páginas web &amp; sistemas</span>
+            </div>
+
+            <h1 class="font-display text-[2.15rem] font-extrabold leading-[1.06] tracking-tight min-[380px]:text-[2.4rem] sm:text-5xl lg:text-6xl">
+              Creamos páginas web y sistemas informáticos <span class="text-crimson">a la medida.</span>
+            </h1>
+
+            <p class="max-w-2xl text-[15px] leading-relaxed text-inkMuted sm:text-lg">
+              Diseño y programación de sitios web de alto rendimiento, sistemas a medida, plataformas cloud/SaaS, e-commerce y automatización de procesos.
+              Todo nace optimizado y con <a href="#ciberseguridad" class="font-semibold text-ink underline decoration-crimson decoration-2 underline-offset-4 transition-colors hover:text-crimson">seguridad desde el código</a>.
+            </p>
+
+            <div class="flex flex-col gap-3 pt-1 min-[420px]:flex-row min-[420px]:flex-wrap">
+              <a href="#servicios" class="flex items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-stoneBg shadow-md transition-all hover:bg-cobalt sm:text-base">
+                Ver soluciones web
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+              </a>
+              <a href="#contacto" class="flex items-center justify-center gap-2 rounded-xl border border-stoneBorder bg-stoneSurface/90 px-6 py-3.5 text-sm font-semibold transition-all hover:border-cobalt hover:text-cobalt sm:text-base">
+                Cotizar mi proyecto
+              </a>
+            </div>
+
+            <dl class="grid max-w-xl grid-cols-3 gap-3 border-t border-stoneBorder/80 pt-5 sm:gap-4 sm:pt-6">
+              <div>
+                <dt class="sr-only">Disponibilidad</dt>
+                <dd class="font-display text-xl font-extrabold min-[380px]:text-2xl sm:text-3xl">99.9<span class="text-cobalt">%</span></dd>
+                <dd class="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-inkMuted sm:text-[11px]">Uptime cloud</dd>
+              </div>
+              <div>
+                <dt class="sr-only">Velocidad de carga</dt>
+                <dd class="font-display text-xl font-extrabold min-[380px]:text-2xl sm:text-3xl">&lt;1<span class="text-crimson">s</span></dd>
+                <dd class="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-inkMuted sm:text-[11px]">Core Web Vitals</dd>
+              </div>
+              <div>
+                <dt class="sr-only">Seguridad</dt>
+                <dd class="font-display text-xl font-extrabold min-[380px]:text-2xl sm:text-3xl">OWASP</dd>
+                <dd class="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-inkMuted sm:text-[11px]">Código seguro</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="hidden lg:col-span-5 lg:block" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 2 · SERVICIOS WEB ================= -->
+    <section id="servicios" data-shape="0" data-side="right" data-dim class="py-20 sm:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mb-10 max-w-3xl sm:mb-14">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-cobalt">01 / Núcleo tecnológico</span>
+          <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Desarrollo web, sistemas &amp; <span class="text-crimson">automatización.</span></h2>
+          <p class="mt-3 text-base text-inkMuted sm:text-lg">Construimos activos digitales que convierten visitas en clientes y automatizan la operación interna de tu empresa.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+          <article class="glass-card reveal flex flex-col justify-between rounded-2xl p-5 sm:p-6">
+            <div>
+              <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-cobalt/10 text-cobalt">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+              </div>
+              <h3 class="font-display text-lg font-bold">Páginas web corporativas</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">Sitios ultrarrápidos, UI/UX de alto impacto, SEO técnico y diseño responsivo pensado primero para celulares.</p>
+            </div>
+            <div class="mt-6 flex items-center justify-between border-t border-stoneBorder/70 pt-4 font-mono text-xs text-inkMuted"><span>React · Next · Astro</span><span class="font-semibold text-cobalt">Core →</span></div>
+          </article>
+
+          <article class="glass-card reveal flex flex-col justify-between rounded-2xl p-5 sm:p-6">
+            <div>
+              <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-electric/10 text-electric">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+              </div>
+              <h3 class="font-display text-lg font-bold">Sistemas a medida &amp; SaaS</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">Intranets, paneles administrativos, plataformas SaaS, bases de datos en tiempo real (Supabase/PostgreSQL) y APIs REST/GraphQL.</p>
+            </div>
+            <div class="mt-6 flex items-center justify-between border-t border-stoneBorder/70 pt-4 font-mono text-xs text-inkMuted"><span>Supabase · Cloud</span><span class="font-semibold text-electric">SaaS →</span></div>
+          </article>
+
+          <article class="glass-card reveal flex flex-col justify-between rounded-2xl p-5 sm:p-6">
+            <div>
+              <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-crimson/10 text-crimson">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+              </div>
+              <h3 class="font-display text-lg font-bold">E-commerce &amp; pasarelas</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">Tiendas online de alta conversión con Webpay, Mercado Pago o Stripe, control de inventario y boleta/factura electrónica.</p>
+            </div>
+            <div class="mt-6 flex items-center justify-between border-t border-stoneBorder/70 pt-4 font-mono text-xs text-inkMuted"><span>E-commerce Pro</span><span class="font-semibold text-crimson">Ventas →</span></div>
+          </article>
+
+          <article class="glass-card reveal flex flex-col justify-between rounded-2xl p-5 sm:p-6">
+            <div>
+              <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-ink/10 text-ink">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              </div>
+              <h3 class="font-display text-lg font-bold">Automatización &amp; bots</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-inkMuted">Flujos con n8n, webhooks, integración con CRM, asistentes con IA y sincronización automática entre tus herramientas.</p>
+            </div>
+            <div class="mt-6 flex items-center justify-between border-t border-stoneBorder/70 pt-4 font-mono text-xs text-inkMuted"><span>n8n · APIs · IA</span><span class="font-semibold text-ink">Auto →</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3 · VELOCIDAD (FIGURA 2: SILUETA AERODINÁMICA) ================= -->
+    <section id="velocidad" data-shape="1" data-side="right" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="h-[42svh] sm:h-[48svh] lg:hidden" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div class="glass-card reveal rounded-3xl p-6 sm:p-10 lg:col-span-6">
+            <span class="font-mono text-xs uppercase tracking-[0.3em] text-inkMuted">02 / Velocidad &amp; precisión</span>
+            <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl">Software a la velocidad de la <span class="text-crimson">luz.</span></h2>
+            <p class="mt-4 text-base leading-relaxed text-inkMuted sm:text-lg">Sin plantillas pesadas ni código de relleno. Cada interfaz se compila con precisión aerodinámica: respuesta instantánea, animaciones a 60 FPS y despliegue continuo sin caídas.</p>
+            <div class="mt-7 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4">
+              <div class="rounded-2xl border border-stoneBorder bg-stoneBg/80 p-4">
+                <p class="font-mono text-xs font-semibold text-cobalt">EDGE DEPLOYMENT</p>
+                <p class="mt-1 text-sm font-medium">CDN global con latencia mínima.</p>
+              </div>
+              <div class="rounded-2xl border border-stoneBorder bg-stoneBg/80 p-4">
+                <p class="font-mono text-xs font-semibold text-crimson">CLEAN CODE</p>
+                <p class="mt-1 text-sm font-medium">Arquitectura modular lista para crecer.</p>
+              </div>
+            </div>
+          </div>
+          <div class="hidden lg:col-span-6 lg:block" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4 · GLOBAL (FIGURA 3: GLOBO) ================= -->
+    <section id="global" data-shape="2" data-side="center" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="h-[42svh] sm:h-[48svh] lg:hidden" aria-hidden="true"></div>
+        <div class="glass-card glass-light reveal mx-auto max-w-xl rounded-3xl p-6 text-center sm:p-10">
+          <span class="font-mono text-xs font-semibold uppercase tracking-[0.3em] text-cobalt">03 / Conexión global</span>
+          <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl">Tu plataforma conectada con el <span class="text-crimson">mundo.</span></h2>
+          <p class="mt-4 text-base leading-relaxed text-inkMuted sm:text-lg">Desde Chile hacia cualquier mercado: infraestructura cloud multi-región, pasarelas de pago internacionales y ecosistemas interoperables disponibles 24/7.</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-2 font-mono text-xs">
+            <span class="rounded-full border border-stoneBorder bg-stoneBg px-3 py-1.5">Multi-región cloud</span>
+            <span class="rounded-full border border-stoneBorder bg-stoneBg px-3 py-1.5">APIs interoperables</span>
+            <span class="rounded-full border border-stoneBorder bg-stoneBg px-3 py-1.5">Alta disponibilidad</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5 · PROCESO ================= -->
+    <section id="proceso" data-shape="2" data-side="center" data-dim class="py-20 sm:py-28">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mb-10 max-w-3xl sm:mb-12">
+          <span class="font-mono text-xs font-semibold uppercase tracking-widest text-cobalt">04 / Cómo trabajamos</span>
+          <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">De la idea al lanzamiento, <span class="text-crimson">sin fricción.</span></h2>
+        </div>
+        <ol class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+          <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-cobalt">PASO 01</span><h3 class="mt-2 font-display text-lg font-bold">Diagnóstico</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Entendemos tu negocio, tus usuarios y los objetivos medibles del proyecto.</p></li>
+          <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-cobalt">PASO 02</span><h3 class="mt-2 font-display text-lg font-bold">Diseño UI/UX</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Prototipos navegables, primero en celular, validados contigo antes de programar.</p></li>
+          <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-cobalt">PASO 03</span><h3 class="mt-2 font-display text-lg font-bold">Desarrollo seguro</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Código limpio, revisiones OWASP y pruebas automáticas en cada entrega.</p></li>
+          <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-crimson">PASO 04</span><h3 class="mt-2 font-display text-lg font-bold">Lanzamiento &amp; soporte</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Despliegue, monitoreo, respaldos y mejoras continuas después de publicar.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= 6 · LÍNEA ALTERNATIVA: CIBERSEGURIDAD (FIGURA 4: ESCUDO) ================= -->
+    <section id="ciberseguridad" data-shape="3" data-side="left" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="h-[42svh] sm:h-[48svh] lg:hidden" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div class="hidden lg:col-span-5 lg:block" aria-hidden="true"></div>
+          <div class="reveal rounded-3xl border border-stoneBorder bg-stoneSurface/90 p-5 shadow-sm backdrop-blur-md sm:p-10 lg:col-span-7">
+            <div class="inline-flex items-center gap-2 rounded-full border border-crimson/25 bg-crimson/10 px-3 py-1 font-mono text-[10.5px] font-semibold text-crimson sm:text-xs">
+              <span class="h-1.5 w-1.5 rounded-full bg-crimson"></span> LÍNEA COMPLEMENTARIA · ALTERNATIVA
+            </div>
+            <h2 class="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Ciberseguridad, pentesting &amp; <span class="text-crimson">auditoría web.</span></h2>
+            <p class="mt-3 text-base text-inkMuted">El respaldo técnico de todo lo que construimos: nuestra división <span class="font-mono text-ink">Cyberseg</span> garantiza que el software nazca seguro desde el código, y también protege infraestructuras que ya están en producción.</p>
+
+            <div class="mt-6 grid grid-cols-1 gap-3 sm:gap-4">
+              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-stoneBg/75 p-4 sm:p-5">
+                <span class="font-mono text-xs font-semibold text-crimson">01</span>
+                <div><h3 class="font-display font-bold">Pentesting &amp; auditoría web</h3><p class="mt-1 text-sm leading-relaxed text-inkMuted">Evaluación OWASP Top 10 y pruebas de intrusión controladas en aplicaciones, APIs y servidores, con informe y plan de corrección.</p></div>
+              </div>
+              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-stoneBg/75 p-4 sm:p-5">
+                <span class="font-mono text-xs font-semibold text-crimson">02</span>
+                <div><h3 class="font-display font-bold">Hardening &amp; DevSecOps</h3><p class="mt-1 text-sm leading-relaxed text-inkMuted">Endurecimiento de servidores Linux/Cloud, WAF, políticas CSP, cifrado y seguridad a nivel de fila (RLS) en bases de datos.</p></div>
+              </div>
+              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-stoneBg/75 p-4 sm:p-5">
+                <span class="font-mono text-xs font-semibold text-crimson">03</span>
+                <div><h3 class="font-display font-bold">Respuesta a incidentes</h3><p class="mt-1 text-sm leading-relaxed text-inkMuted">Contención, limpieza de sitios comprometidos, recuperación de la continuidad operativa y cumplimiento en protección de datos.</p></div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex flex-col gap-3 min-[420px]:flex-row">
+              <a href="#contacto" data-prefill="ciberseguridad" class="rounded-xl bg-crimson px-5 py-3 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ink">Solicitar auditoría</a>
+              <a href="ciberseguridad.html" class="rounded-xl border border-stoneBorder bg-stoneBg px-5 py-3 text-center text-sm font-semibold transition-colors hover:border-crimson hover:text-crimson">Ver sitio Cyberseg completo →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7 · CONTACTO ================= -->
+    <section id="contacto" data-shape="0" data-side="center" data-dim class="pb-36 pt-16 sm:pb-40">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="glass-card glass-strong rounded-3xl p-5 sm:p-10">
+          <div class="mx-auto mb-7 max-w-xl text-center">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-cobalt">Iniciemos tu proyecto</span>
+            <h2 class="mt-2 font-display text-2xl font-extrabold sm:text-4xl">Hablemos de tu próxima <span class="text-crimson">plataforma.</span></h2>
+            <p class="mt-2 text-sm text-inkMuted sm:text-base">Cuéntanos si buscas una página web, un sistema a medida o una auditoría de ciberseguridad.</p>
+          </div>
+
+          <form id="contact-form" name="proyecto" method="POST" action="gracias.html" data-netlify="true" netlify-honeypot="bot-field" class="space-y-4">
+            <input type="hidden" name="form-name" value="proyecto" />
+            <p class="hidden"><label>No completar: <input name="bot-field" /></label></p>
+            <input type="hidden" name="subject" value="Nueva solicitud desde BYTEFORJA" />
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="f-nombre" class="mb-1.5 block font-mono text-xs uppercase text-inkMuted">Nombre</label>
+                <input id="f-nombre" name="nombre" type="text" required autocomplete="name" placeholder="Ej. Daniela Morales" class="field" />
+              </div>
+              <div>
+                <label for="f-email" class="mb-1.5 block font-mono text-xs uppercase text-inkMuted">Correo</label>
+                <input id="f-email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="contacto@empresa.cl" class="field" />
+              </div>
+            </div>
+            <div>
+              <label for="f-tel" class="mb-1.5 block font-mono text-xs uppercase text-inkMuted">Teléfono / WhatsApp</label>
+              <input id="f-tel" name="telefono" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9+()\s-]{8,20}" placeholder="+56 9 1234 5678" class="field" />
+            </div>
+            <div>
+              <label for="service-select" class="mb-1.5 block font-mono text-xs uppercase text-inkMuted">Área de requerimiento</label>
+              <select id="service-select" name="servicio" class="field">
+                <option value="web">Página web / landing de alto impacto</option>
+                <option value="sistema">Sistema a medida / SaaS / base de datos</option>
+                <option value="ecommerce">Tienda online / e-commerce</option>
+                <option value="automatizacion">Automatización / bots / IA</option>
+                <option value="ciberseguridad">Alternativa: ciberseguridad, pentesting &amp; auditoría</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-detalle" class="mb-1.5 block font-mono text-xs uppercase text-inkMuted">Detalles del proyecto</label>
+              <textarea id="f-detalle" name="mensaje" rows="4" required placeholder="Cuéntanos brevemente qué necesitas construir o proteger…" class="field"></textarea>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-ink py-3.5 text-sm font-semibold text-stoneBg shadow-md transition-colors hover:bg-cobalt disabled:opacity-60 sm:text-base">Enviar solicitud</button>
+          </form>
+
+          <div id="form-feedback" class="mt-4 hidden rounded-xl border border-cobalt/30 bg-cobalt/10 p-4 text-center text-sm font-medium" role="status">
+            Solicitud recibida. Te contactaremos en menos de 24 horas.
+          </div>
+
+          <div class="mt-6 flex flex-col items-center justify-center gap-2 text-sm text-inkMuted sm:flex-row sm:gap-4">
+            <span>¿Prefieres conversar?</span>
+            <a href="https://wa.me/qr/KQFJFHZLQRHXE1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-stoneBorder bg-stoneBg px-4 py-2 font-semibold text-ink transition-colors hover:border-emerald-600 hover:text-emerald-700">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Escríbenos por WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-stoneBorder/70 bg-stoneBg/80 pb-28 pt-8 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-center text-xs text-inkMuted sm:flex-row sm:px-6 sm:text-left lg:px-8">
+        <p>© <span id="year"></span> BYTEFORJA — Creación de páginas web, sistemas &amp; plataformas digitales.</p>
+        <p><a href="ciberseguridad.html" class="font-semibold text-ink hover:text-crimson">División Cyberseg</a> · Desarrollo seguro desde el código</p>
+      </div>
     </footer>
+  </main>
 
-    <!-- ===== Chatbot de IA (Video Restaurado) ===== -->
-    <button id="chat-toggle-button" class="chat-toggle-button" aria-label="Abrir asistente virtual">
-        <!-- CAMBIO: Se restauró el video original -->
-        <video autoplay loop muted playsinline poster="fotos/imvid.webp">
-            <source src="fotos/bots1.mp4" type="video/mp4">
-            <track kind="captions" srclang="es" label="Español" src="captions.vtt">
-            Tu navegador no soporta el tag de video.
-        </video>
-    </button>
-    
-    <div id="chatbot-container" class="chatbot-container">
-        <div class="chatbot-header">
-    <h3>Asistente Virtual</h3>
-    <div id="voice-controls" style="display: flex; gap: 8px; align-items: center; margin: 0 10px;">
-        <button id="auto-read-btn" title="Activar lectura automática">🔊</button>
-    </div>
-    <button id="close-chat-btn" aria-label="Cerrar asistente virtual">&times;</button>
-</div>
-        <div id="chatbot-messages" class="chatbot-messages">
-             <div class="message bot-message">
-                <p>¡Hola! Soy el asistente virtual de RECYBERSEG. ¿Cómo puedo ayudarte hoy?</p>
-            </div>
-        </div>
-        <div id="chatbot-loading" class="loading-indicator" style="display: none;">
-            <span>.</span><span>.</span><span>.</span>
-        </div>
-        <form id="chatbot-form" class="chatbot-form">
-            <input type="text" id="chatbot-input" placeholder="Escribe tu pregunta..." autocomplete="off" required>
-            <button type="submit" aria-label="Enviar mensaje">
-                <i class="fas fa-paper-plane"></i>
-            </button>
-        </form>
-    </div>
-    <!-- ===== Fin Chatbot de IA ===== -->
-
-    <!-- Botón para regresar arriba (controlado por JS y CSS) -->
-    <button id="real-floating-back-btn" aria-label="Ir al inicio">
-        <i class="fas fa-chevron-up"></i>
-    </button>
-
-    <!-- Reemplazo ligero de Font Awesome: solo los 12 iconos usados (~2KB vs 14.8KB) -->
-    <script>
-    (function(){var k={
-    'fa-search':[512,512,'M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z'],
-    'fa-eye':[576,512,'M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM144 256a144 144 0 1 1 288 0 144 144 0 1 1-288 0zm144-64a64 64 0 1 0 0 128 64 64 0 1 0 0-128z'],
-    'fa-map-marker-alt':[384,512,'M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z'],
-    'fa-envelope':[512,512,'M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z'],
-    'fa-phone':[512,512,'M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z'],
-    'fa-paper-plane':[512,512,'M498.1 5.6c10.1 7 15.4 19.1 13.5 31.2l-64 416c-1.5 9.7-7.4 18.2-16 23s-18.9 5.4-28 1.6L284 427.7l-68.5 74.1c-8.9 9.7-22.9 12.9-35.2 8.1S160 492.9 160 480V371.2L16.6 233.4C6.7 229.2 0 219.7 0 209.1s6.7-20.1 16.6-24.3l464-208c9.5-4.3 20.8-2.1 28.2 5.3z'],
-    'fa-chevron-up':[512,512,'M233.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L256 173.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z'],
-    'fa-print':[512,512,'M128 0C92.7 0 64 28.7 64 64v96H48C21.5 160 0 181.5 0 208v144c0 26.5 21.5 48 48 48h16v48c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64v-48h16c26.5 0 48-21.5 48-48V208c0-26.5-21.5-48-48-48H448V64c0-35.3-28.7-64-64-64H128zm0 64H384v96H128V64zM384 352v96H128V352H384zm80-128a24 24 0 1 1-48 0 24 24 0 1 1 48 0z'],
-    'fa-microphone':[384,512,'M192 0C139 0 96 43 96 96V256c0 53 43 96 96 96s96-43 96-96V96c0-53-43-96-96-96zM64 216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 89.1 66.2 162.7 152 174.4V464H120c-13.3 0-24 10.7-24 24s10.7 24 24 24H264c13.3 0 24-10.7 24-24s-10.7-24-24-24H216V430.4c85.8-11.7 152-85.3 152-174.4V216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 70.7-57.3 128-128 128s-128-57.3-128-128V216z'],
-    'fa-microphone-slash':[640,512,'M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L472.1 344.7c15.2-26 23.9-56.3 23.9-88.7V216c0-13.3-10.7-24-24-24s-24 10.7-24 24v40c0 21.2-5.1 41.1-14.2 58.7L416 294.1V96c0-53-43-96-96-96s-96 43-96 96v54.3L38.8 5.1zM344 430.4c20.4-2.8 39.7-9.1 57.3-18.2l-43.1-33.9C346.1 382 333.3 384 320 384c-70.7 0-128-57.3-128-128v-8.7L144.7 210C142.5 212 140.8 214.5 140.8 216v40c0 89.1 66.2 162.7 152 174.4V464H248c-13.3 0-24 10.7-24 24s10.7 24 24 24h144c13.3 0 24-10.7 24-24s-10.7-24-24-24H344V430.4z'],
-    'fa-whatsapp':[448,512,'M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z'],
-    'fa-linkedin':[448,512,'M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z']
-    };function r(el){var c=el.classList,n;for(var i=0;i<c.length;i++){if(c[i].startsWith('fa-')&&c[i]!=='fas'&&c[i]!=='fab'){n=c[i];break;}}if(!n||!k[n])return;var d=k[n],s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 '+d[0]+' '+d[1]);s.setAttribute('fill','currentColor');s.setAttribute('width','1em');s.setAttribute('height','1em');var p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d[2]);s.appendChild(p);el.innerHTML='';el.appendChild(s);}
-    function scan(root){var els=root.querySelectorAll('.fas,.fab');for(var i=0;i<els.length;i++)r(els[i]);}
-    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){scan(document);});}else{scan(document);}
-    new MutationObserver(function(m){m.forEach(function(mut){mut.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.classList&&(n.classList.contains('fas')||n.classList.contains('fab')))r(n);if(n.querySelectorAll)scan(n);}});});}).observe(document.documentElement,{childList:true,subtree:true});
-    })();
-    </script>
-
-    <!-- OPTIMIZACIÓN: Scripts con 'defer' para que no bloqueen la carga del contenido -->
-    <script src="menu-script.js" defer></script>
-    <script src="chatbot.js" defer></script>
-    
-    <!-- OPTIMIZACIÓN: Cargar Firebase como módulo ES después de que todo lo demás haya cargado -->
-    <script type="module">
-        window.addEventListener('load', () => import('./firebase-counter.js'));
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.getElementById('contact-form');
-            if (!form) return;
-
-            form.addEventListener('submit', function() {
-                const submitBtn = document.getElementById('submit-btn');
-                if(submitBtn) {
-                    submitBtn.textContent = 'Enviando...';
-                    submitBtn.disabled = true;
-                    submitBtn.style.opacity = '0.7';
-                }
-            });
-        });
-    </script>
-
+  <script src="assets/js/land-mask.js"></script>
+  <script src="assets/js/triangles.js"></script>
+  <script src="assets/js/landing.js"></script>
 </body>
 </html>
