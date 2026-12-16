@@ -7,8 +7,8 @@
    · Figuras = nubes de puntos 3D en perspectiva (la cara trasera se
      desvanece) con morphing por resorte amortiguado entre:
        0 · Notebook con sitio web      1 · Caza estelar "Cóndor" (diseño original)
-       2 · Globo terráqueo              3 · Escudo hexagonal
-       4 · "Bito", mascota robot (diseño original)
+       2 · Globo terráqueo              3 · Esfera metálica grabada
+       4 · "Bito", mascota robot (diseño original)   5 · OVNI   6 · OVNI triangular "Delta"
    · Render WebGL: todos los triángulos en UNA llamada a la GPU por frame
      (como NEXO) → fluido en celulares. Si WebGL no existe, Canvas 2D agrupado.
    · Modo claro/oscuro automático según el sistema (prefers-color-scheme).
@@ -51,6 +51,10 @@
     6: [0, 0, 0, 9],                    // cobalto (cara media)
     7: [2, 2, 2, 3],                    // tinta (sombra / contornos)
     8: [10, 10, 3, 11],                 // acero (paneles)
+    9: [5, 5, 4],                       // cobre (pistas del chip)
+    10: [10],                           // plata iluminada
+    11: [3],                            // plata en sombra / casco oscuro
+    12: [10, 3],                        // plata media
   };
 
   /* ---------------- UTILIDADES DE FORMA ---------------- */
@@ -382,58 +386,177 @@
     return shuffle(fit(land.concat(ocean, arcs, cities), COUNT));
   }
 
-  /* ============ FIGURA 3 · ESCUDO HEXAGONAL DE DEFENSA ============
-     Doble contorno, panal de abejas (honeycomb) interior, candado con
-     ojo de cerradura y leve curvatura convexa. */
-  function shapeShield() {
+  /* ============ FIGURA 3 · ESFERA METÁLICA GRABADA (inspirada en la esfera de Buga) ============
+     Diseño propio: esfera plateada tenue con grabados gruesos y brillantes —
+     estrella de 5 arcos, triángulos y círculos en las puntas— y un chip central
+     con pistas de cobre. */
+  function shapeSphere() {
+    const R = 2.25;
+    const ANG = Array.from({ length: 5 }, (_, k) => -Math.PI / 2 + k * TAU / 5);
+    const band = (x, y) => ANG.some(a => Math.abs(Math.hypot(x - Math.cos(a) * R * 1.3, y - Math.sin(a) * R * 1.3) - R * 0.98) < R * 0.06);
+    const mark = (x, y) => ANG.some(a => {
+      const b = a + Math.PI / 5, tx = Math.cos(b) * R * 0.74, ty = Math.sin(b) * R * 0.74, rr = R * 0.13;
+      const lx = x - tx, ly = y - ty;
+      const u = -(lx * Math.cos(b) + ly * Math.sin(b)), v = -lx * Math.sin(b) + ly * Math.cos(b);   // u: hacia el centro
+      const tri = u > -rr * 0.55 && u < rr && Math.abs(v) < (rr - u) * 0.62;
+      const hole = u > -rr * 0.25 && u < rr * 0.5 && Math.abs(v) < (rr * 0.5 - u) * 0.45;
+      const cx = Math.cos(a) * R * 0.8, cy = Math.sin(a) * R * 0.8, dc = Math.hypot(x - cx, y - cy);
+      return (tri && !hole) || (dc < R * 0.085 && dc > R * 0.045);
+    });
+    const ringIns = (x, y) => { const r = Math.hypot(x, y) / R; return (Math.abs(r - 0.47) < 0.012) || (Math.abs(r - 0.6) < 0.012); };
+    const chipC = (x, y) => {
+      const m = Math.max(Math.abs(x), Math.abs(y)), s = R * 0.17;
+      if (m < s && m > s * 0.8) return 7;
+      if (m < s * 0.5 && m > s * 0.3) return 9;
+      const r = Math.hypot(x, y) / R, a = Math.atan2(y, x), k = Math.round(a / (TAU / 12)), ak = k * TAU / 12;
+      if (r > 0.2 && r < 0.4 && Math.abs(a - ak) * r * R < 0.035) return 9;            // pistas
+      if (Math.hypot(x - Math.cos(ak) * R * 0.41, y - Math.sin(ak) * R * 0.41) < R * 0.045) return 1;   // terminales
+      return 0;
+    };
+    const surf = [], engr = [], circ = [];
+    for (const [x, y] of evenRect(Math.round(COUNT * 3), -R, R, -R, R)) {
+      const q = x * x + y * y; if (q > R * R * 0.985) continue;
+      const z = -Math.sqrt(R * R - q);
+      const c = chipC(x, y);
+      if (c) circ.push([x, y, z, c]);
+      else if (band(x, y) || mark(x, y) || ringIns(x, y)) engr.push([x, y, z, 7]);
+      else surf.push([x, y, z, (x * -0.45 + y * 0.55) / R > 0.25 ? 10 : 11]);
+    }
+    const rim = [];
+    for (let i = 0, n = Math.round(COUNT * 0.08); i < n; i++) { const a = (i / n) * TAU; rim.push([Math.cos(a) * R, Math.sin(a) * R, -0.04, 7]); }
+    const pts = [...fit(surf, Math.round(COUNT * 0.3)), ...fit(engr, Math.round(COUNT * 0.44)), ...fit(circ, Math.round(COUNT * 0.18)), ...rim];
+    return shuffle(fit(pts, COUNT));
+  }
+
+  /* ============ FIGURA 5 · OVNI (platillo volador genérico) ============
+     Platillo lenticular con cúpula de cristal, anillo de luces y haz de luz. */
+  function shapeUFO() {
+    const pts = [], R = 2.1;
+    const N = (k) => Math.round(COUNT * k);
+    const add = (x, y, z, role) => pts.push([x, y, z, role]);
+    // casco superior (visto desde arriba) con anillos de paneles
+    for (const [x, z] of evenRect(N(0.36), -R, R, -R, R)) {
+      const r = Math.hypot(x, z) / R; if (r > 1 || r < 0.33) continue;
+      const y = 0.38 * (1 - r * r);
+      const seam = Math.abs(r - 0.62) < 0.018 || Math.abs(r - 0.86) < 0.016 || Math.abs(Math.sin(Math.atan2(z, x) * 8)) < 0.06 && r > 0.62;
+      add(x, y, z, seam ? 7 : r > 0.86 ? 10 : 8);
+    }
+    // casco inferior
+    for (const [x, z] of evenRect(N(0.14), -R, R, -R, R)) {
+      const r = Math.hypot(x, z) / R; if (r > 1) continue;
+      add(x, -0.2 * (1 - r * r), z, r < 0.3 ? 6 : 11);
+    }
+    // cúpula de cristal
+    for (let i = 0, n = N(0.17); i < n; i++) {
+      const a = rand(0, TAU), c = Math.sqrt(Math.random()), rr = 0.75 * c;
+      const y = 0.32 + Math.sqrt(Math.max(0, 0.75 * 0.75 - rr * rr)) * 0.85;
+      add(Math.cos(a) * rr, y, Math.sin(a) * rr, Math.abs(Math.cos(a) + 0.7) < 0.12 && c > 0.4 ? 11 : 6);
+    }
+    // anillo de luces en el borde (rojo / cian alternado)
+    for (let i = 0, n = N(0.09); i < n; i++) {
+      const k = i % 18, a = k / 18 * TAU + j(0.04), rr = R * 1.0 + j(0.03);
+      add(Math.cos(a) * rr, j(0.04), Math.sin(a) * rr, k % 2 ? 1 : 5);
+    }
+    // borde nítido
+    for (let i = 0, n = N(0.06); i < n; i++) { const a = (i / n) * TAU; add(Math.cos(a) * R * 1.02, 0, Math.sin(a) * R * 1.02, 7); }
+    // haz de luz (cono hacia abajo, más tenue al alejarse)
+    const nBeam = COUNT - pts.length;
+    for (let i = 0; i < nBeam; i++) {
+      const t = Math.pow(Math.random(), 0.75), a = rand(0, TAU), rad = (0.35 + t * 1.1) * Math.sqrt(Math.random());
+      add(Math.cos(a) * rad, -0.25 - t * 2.1, Math.sin(a) * rad, t < 0.15 ? 11 : 5);
+    }
+    // inclinación: vista ligeramente desde arriba y platillo ladeado
+    return shuffle(fit(pts, COUNT).map(p => {
+      const q = rot([p[0] * 0.95, p[1] * 0.95, p[2] * 0.95, p[3]], 0.2, 0.42);
+      const c = Math.cos(-0.14), s = Math.sin(-0.14);
+      return [q[0] * c - q[1] * s, q[0] * s + q[1] * c + 0.45, q[2], q[3]];
+    }));
+  }
+
+  /* ============ FIGURA 6 · OVNI TRIANGULAR "DELTA" ============
+     Casco triangular oscuro con grosor, tres luces en las esquinas y disco
+     central anaranjado con anillos concéntricos. Vista desde abajo en perspectiva. */
+  function shapeDelta() {
     const pts = [];
-    const HEX = [[0, 2.25], [1.95, 1.3], [1.95, -0.35], [0, -2.4], [-1.95, -0.35], [-1.95, 1.3]];
-    const bulge = (x, y) => -0.32 * Math.max(0, 1 - (x * x + y * y) / 9);
-    const lockZone = (x, y) => Math.abs(x) < 0.86 && y > -1.18 && y < 0.95;
-    const nRim = Math.round(COUNT * 0.24), nComb = Math.round(COUNT * 0.3), nBody = Math.round(COUNT * 0.17),
-          nShackle = Math.round(COUNT * 0.08), nNode = Math.round(COUNT * 0.04);
-    // doble contorno
-    const rimSegs = [...ring(HEX), ...ring(scalePoly(HEX, 0.9))];
-    for (const p of onSegs(rimSegs, nRim, 0.008)) pts.push([p[0], p[1], bulge(p[0], p[1]), 7]);
-    // panal interior
-    const inner = scalePoly(HEX, 0.85), s = 0.25, segs = [], seen = new Set();
-    for (let cx = -2.4; cx <= 2.4; cx += 1.5 * s) {
-      const col = Math.round((cx + 2.4) / (1.5 * s));
-      for (let cy = -2.6 + (col % 2) * Math.sqrt(3) * s / 2; cy <= 2.6; cy += Math.sqrt(3) * s) {
-        for (let k = 0; k < 6; k++) {
-          const a = [cx + s * Math.cos(k * Math.PI / 3), cy + s * Math.sin(k * Math.PI / 3)];
-          const b = [cx + s * Math.cos((k + 1) * Math.PI / 3), cy + s * Math.sin((k + 1) * Math.PI / 3)];
-          const key = Math.round((a[0] + b[0]) * 50) + ',' + Math.round((a[1] + b[1]) * 50);
-          if (seen.has(key)) continue; seen.add(key);
-          const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-          if (!inPoly(a[0], a[1], inner) || !inPoly(b[0], b[1], inner) || lockZone(mx, my)) continue;
-          segs.push([[a[0], a[1], 0], [b[0], b[1], 0]]);
-        }
-      }
+    const N = (k) => Math.round(COUNT * k);
+    const V = [[-2.35, 1.35], [2.75, 0.35], [-1.0, -1.85]];
+    const add = (x, y, z, role) => pts.push([x, y, z, role]);
+    // casco inferior (cara visible)
+    for (const [x, y] of fillPoly(N(0.4), V)) add(x, y, 0, 11);
+    // canto con grosor
+    for (const p of onSegs(ring(V), N(0.12), 0.006)) add(p[0], p[1], 0, 7);
+    for (const p of onSegs(ring(V), N(0.1), 0.006)) add(p[0], p[1], 0.18 + Math.random() * 0.12, 7);
+    // luces en las esquinas (núcleo + halo)
+    const cx = (V[0][0] + V[1][0] + V[2][0]) / 3, cy = (V[0][1] + V[1][1] + V[2][1]) / 3;
+    for (const v of V) {
+      const lx = v[0] + (cx - v[0]) * 0.2, ly = v[1] + (cy - v[1]) * 0.2;
+      for (let i = 0, n = N(0.04); i < n; i++) { const a = rand(0, TAU), r = 0.2 * Math.sqrt(Math.random()); add(lx + Math.cos(a) * r, ly + Math.sin(a) * r * 0.75, -0.04, 5); }
+      for (let i = 0, n = N(0.015); i < n; i++) { const a = rand(0, TAU), r = rand(0.26, 0.4); add(lx + Math.cos(a) * r, ly + Math.sin(a) * r * 0.75, -0.04, 11 + 0 * i); }
     }
-    for (const p of onSegs(segs, nComb, 0.006)) {
-      const r = Math.hypot(p[0], p[1]);
-      pts.push([p[0], p[1], bulge(p[0], p[1]), r < 1.3 ? 6 : 5]);
+    // disco central anaranjado con anillos concéntricos
+    const nDisc = COUNT - pts.length;
+    for (let i = 0; i < nDisc; i++) {
+      const ringI = i % 6, r = 0.12 + ringI * 0.085 + j(0.012), a = rand(0, TAU);
+      add(cx + 0.15 + Math.cos(a) * r, cy + 0.1 + Math.sin(a) * r * 0.62, -0.05, ringI % 2 ? 9 : 1);
     }
-    // candado: cuerpo con ojo de cerradura
-    const body = [[-0.66, 0.02], [0.66, 0.02], [0.66, -1.0], [-0.66, -1.0]];
-    const keyhole = (x, y) => Math.hypot(x, y + 0.38) < 0.15 || (Math.abs(x) < 0.06 + (-0.38 - y) * 0.12 && y < -0.38 && y > -0.75);
-    for (const [x, y] of fillPoly(Math.round(nBody * 0.72), body, (x, y) => !keyhole(x, y))) pts.push([x, y, bulge(x, y) - 0.04, 1]);
-    for (const p of onSegs(ring(body), nBody - Math.round(nBody * 0.72), 0.005)) pts.push([p[0], p[1], bulge(p[0], p[1]) - 0.05, 8]);
-    // arco del candado (banda gruesa)
-    for (let i = 0; i < nShackle; i++) {
-      const u = (i + Math.random()) / nShackle, r = 0.4 + j(0.05);
-      let x, y;
-      if (u < 0.7) { const a = (u / 0.7) * Math.PI; x = Math.cos(a) * r; y = 0.32 + Math.sin(a) * r; }
-      else { const side = u < 0.85 ? 1 : -1; x = side * r; y = 0.02 + ((u % 0.15) / 0.15) * 0.3; }
-      pts.push([x, y, bulge(x, y) - 0.03, 7]);
+    return shuffle(fit(pts, COUNT).map(p => {
+      const q = rot([p[0] * 0.98, p[1] * 0.98, p[2], p[3]], 0.18, -0.55);
+      return [q[0] - 0.1, q[1] + 0.25, q[2], q[3]];
+    }));
+  }
+
+  /* ============ FIGURA 7 · ESCUDO WEB ============
+     Escudo heráldico clásico: borde metálico biselado, campo plateado en dos
+     tonos, banda horizontal con remaches y emblema central con el glifo </>. */
+  function heater(W, top, mid, bot, cx = 0, cy = 0) {
+    const P = [];
+    for (let i = 0; i <= 10; i++) { const x = -W + 2 * W * i / 10; P.push([x, top + 0.06 * (1 - (x / W) ** 2)]); }
+    const half = [];
+    for (let i = 0; i <= 16; i++) {                       // costado derecho → punta (Bézier cuadrática)
+      const t = i / 16, u = 1 - t;
+      half.push([u * u * W + 2 * u * t * W * 0.97 + t * t * 0, u * u * mid + 2 * u * t * (bot * 0.55) + t * t * bot]);
     }
-    // nodos en los vértices
-    for (let i = 0; i < nNode; i++) {
-      const v = HEX[i % 6], a = rand(0, TAU), r = 0.13 * Math.sqrt(Math.random());
-      pts.push([v[0] + Math.cos(a) * r, v[1] + Math.sin(a) * r, bulge(v[0], v[1]), 1]);
+    P.push(...half, ...half.slice(0, -1).reverse().map(([x, y]) => [-x, y]));
+    return P.map(([x, y]) => [x + cx, y + cy]);
+  }
+  function shapeShield() {
+    const pts = [], N = (k) => Math.round(COUNT * k);
+    const W = 1.85;
+    const bulge = (x, y) => -0.42 * (1 - (x / W) ** 2) - 0.12 * (1 - ((y + 0.1) / 2.4) ** 2);
+    const add = (x, y, role, dz = 0) => pts.push([x, y, bulge(x, y) + dz, role]);
+    const OUT = heater(W, 2.15, 0.3, -2.5), IN = heater(W * 0.86, 1.88, 0.3, -2.12);
+    const B0 = 0.28, B1 = 0.92;                                   // banda horizontal
+    const EM = heater(0.62, 1.22, 0.55, -0.42);                   // emblema central
+    const inBand = (y) => y > B0 && y < B1;
+    // borde biselado (entre contorno exterior e interior)
+    for (const [x, y] of fillPoly(N(0.17), OUT, (x, y) => !inPoly(x, y, IN))) add(x, y, x < 0 ? 10 : 12, -0.05);
+    for (const p of onSegs(ring(OUT), N(0.07), 0.006)) add(p[0], p[1], 7, -0.05);
+    for (const p of onSegs(ring(IN), N(0.05), 0.006)) add(p[0], p[1], 7, -0.03);
+    // campo en dos tonos, sin banda ni emblema
+    for (const [x, y] of fillPoly(N(0.34), IN, (x, y) => !inBand(y) && !inPoly(x, y, EM))) add(x, y, x < 0 ? 10 : 11);
+    // costura vertical
+    for (let i = 0, n = N(0.025); i < n; i++) { const y = rand(-2.05, 1.85); if (!inBand(y) && !inPoly(0, y, EM)) add(j(0.01), y, 7); }
+    // banda (cobalto) con cantos y remaches
+    const bandPoly = [[-W * 0.86, B0], [W * 0.86, B0], [W * 0.86, B1], [-W * 0.86, B1]];
+    for (const [x, y] of fillPoly(N(0.1), bandPoly, (x, y) => !inPoly(x, y, EM))) add(x, y, 6, -0.03);
+    for (const y of [B0, B1]) for (const p of onSegs([[[-W * 0.86, y, 0], [W * 0.86, y, 0]]], N(0.025), 0.005)) add(p[0], p[1], 7, -0.04);
+    for (const rx of [-1.3, -0.95, 0.95, 1.3]) {
+      for (let i = 0, n = N(0.009); i < n; i++) { const a = rand(0, TAU), r = 0.075 * Math.sqrt(Math.random()); add(rx + Math.cos(a) * r, (B0 + B1) / 2 + Math.sin(a) * r, 1, -0.06); }
     }
-    return shuffle(fit(pts, COUNT).map(p => [p[0] * 0.98, p[1] * 0.98 + 0.06, p[2], p[3]]));
+    // emblema: relleno oscuro, contorno y glifo </>
+    for (const [x, y] of fillPoly(N(0.06), EM)) add(x, y, 11, -0.09);
+    for (const p of onSegs(ring(EM), N(0.04), 0.004)) add(p[0], p[1], 7, -0.1);
+    const g = (x, y) => [x, 0.42 + y, 0];
+    const glyph = [
+      [g(-0.18, 0.24), g(-0.38, 0.06)], [g(-0.38, 0.06), g(-0.18, -0.12)],
+      [g(0.07, 0.3), g(-0.07, -0.18)],
+      [g(0.18, 0.24), g(0.38, 0.06)], [g(0.38, 0.06), g(0.18, -0.12)],
+    ];
+    for (const p of onSegs(glyph, COUNT - pts.length, 0.006)) add(p[0], p[1], 1, -0.12);
+    return shuffle(fit(pts, COUNT).map(p => {
+      const q = rot([p[0] * 0.98, p[1] * 0.98, p[2], p[3]], -0.22, 0.06);
+      return [q[0], q[1] + 0.12, q[2], q[3]];
+    }));
   }
 
   function shapeChaos() {
@@ -442,7 +565,7 @@
     return pts;
   }
 
-  const SHAPES = [shapeLaptop(), shapeFighter(), shapeGlobe(), shapeShield(), shapeRobot()];
+  const SHAPES = [shapeLaptop(), shapeFighter(), shapeGlobe(), shapeSphere(), shapeRobot(), shapeUFO(), shapeDelta(), shapeShield()];
   const CHAOS = shapeChaos();
 
   /* ---------------- PARTÍCULAS ---------------- */
@@ -470,8 +593,8 @@
   let W = 0, H = 0, DPR = 1, focal = 600, layout = 'desktop', SIZE = 1;
   const view = { ox: 0, oy: 0, tox: 0, toy: 0, sc: 1, tsc: 1, sw: 0.2, tsw: 0.2, roll: 0, dim: 1, tdim: 1, t: 0 };
   let current = -1, side = 'right', dimFlag = false;
-  const SWAY = [0.22, 0.2, 0.12, 0.26, 0.3];
-  const SCALE = { desktop: [1, 1, 1.12, 1, 1.05], tablet: [1.05, 0.95, 1.08, 1.02, 1], phone: [1.02, 0.88, 1.08, 0.98, 0.95] };
+  const SWAY = [0.22, 0.2, 0.12, 0.08, 0.3, 0.24, 0.2, 0.22];
+  const SCALE = { desktop: [1, 1, 1.12, 1.02, 1.05, 1, 1, 0.92], tablet: [1.05, 0.95, 1.08, 1.05, 1, 0.98, 0.95, 1], phone: [1.02, 0.88, 1.08, 1.05, 0.95, 0.9, 0.85, 0.95] };
 
   function applyView(instant) {
     if (current < 0) return;

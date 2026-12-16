@@ -86,28 +86,40 @@
 
   <!-- ================= DOCK FLOTANTE DE MORFOLOGÍA ================= -->
   <div class="dock-wrap fixed inset-x-0 bottom-0 z-30 flex justify-center px-3">
-    <div class="glass-warm flex w-full max-w-2xl items-center gap-1 rounded-2xl border border-stoneBorder p-1.5 shadow-lg">
+    <div class="glass-warm flex w-full max-w-4xl items-center gap-1 rounded-2xl border border-stoneBorder p-1.5 shadow-lg">
       <span class="hidden px-2.5 font-mono text-[10px] uppercase tracking-wider text-inkMuted lg:inline-block">Morfología ↺</span>
-      <div class="grid flex-1 grid-cols-5 gap-1">
+      <div class="grid flex-1 grid-cols-8 gap-0.5 sm:gap-1">
         <button type="button" class="shape-btn active" data-shape="0" aria-label="Figura: notebook con sitio web">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20M8 8h5M8 11h8"/></svg>
-          <span><span class="hidden xl:inline">01. </span>Web</span>
+          <span><span class="hidden 2xl:inline">01. </span>Web</span>
         </button>
         <button type="button" class="shape-btn" data-shape="1" aria-label="Figura: caza estelar Cóndor">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 12L9 5v4H2l3 3-3 3h7v4z"/></svg>
-          <span><span class="hidden xl:inline">02. </span>Velocidad</span>
+          <span><span class="hidden 2xl:inline">02. </span>Nave</span>
         </button>
         <button type="button" class="shape-btn" data-shape="2" aria-label="Figura: mundo">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3.2 3 15.8 0 19M12 2.5c-3 3.2-3 15.8 0 19"/></svg>
-          <span><span class="hidden xl:inline">03. </span>Mundo</span>
+          <span><span class="hidden 2xl:inline">03. </span>Mundo</span>
         </button>
-        <button type="button" class="shape-btn sec" data-shape="3" aria-label="Figura: escudo de ciberseguridad">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          <span><span class="hidden xl:inline">04. </span>Escudo</span>
+        <button type="button" class="shape-btn" data-shape="3" aria-label="Figura: esfera metálica grabada">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><rect x="10" y="10" width="4" height="4"/><path d="M12 4.5l2 3.5M19 9.5l-3.5 1.5M17 18l-2.5-3M7 18l2.5-3M5 9.5l3.5 1.5"/></svg>
+          <span><span class="hidden 2xl:inline">04. </span>Esfera</span>
         </button>
         <button type="button" class="shape-btn" data-shape="4" aria-label="Figura: Bito, la mascota robot">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="6" width="14" height="10" rx="3"/><path d="M12 6V3M9.5 11h.01M14.5 11h.01M9 20h6"/></svg>
-          <span><span class="hidden xl:inline">05. </span>Bito</span>
+          <span><span class="hidden 2xl:inline">05. </span>Bito</span>
+        </button>
+        <button type="button" class="shape-btn" data-shape="5" aria-label="Figura: OVNI">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="11" rx="10" ry="3.2"/><path d="M8 9a4 4 0 018 0M9 15l-2 5M15 15l2 5M12 15v5"/></svg>
+          <span><span class="hidden 2xl:inline">06. </span>OVNI</span>
+        </button>
+        <button type="button" class="shape-btn" data-shape="6" aria-label="Figura: OVNI triangular Delta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6l19 2-13 12z"/><circle cx="11" cy="10" r="2"/></svg>
+          <span><span class="hidden 2xl:inline">07. </span>Delta</span>
+        </button>
+        <button type="button" class="shape-btn sec" data-shape="7" aria-label="Figura: escudo web">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 3.5h16v7c0 5-3.6 8.4-8 10-4.4-1.6-8-5-8-10z"/><path d="M4 9h16M12 3.5v17"/></svg>
+          <span><span class="hidden 2xl:inline">08. </span>Escudo</span>
         </button>
       </div>
     </div>
@@ -227,6 +239,26 @@
       </div>
     </section>
 
+    <!-- ================= 2b · INNOVACIÓN (FIGURA: OVNI TRIANGULAR) ================= -->
+    <section id="innovacion" data-shape="6" data-side="right" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="h-[42svh] sm:h-[48svh] lg:hidden" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div class="glass-card reveal rounded-3xl p-6 sm:p-10 lg:col-span-6">
+            <span class="font-mono text-xs uppercase tracking-[0.3em] text-inkMuted">Innovación</span>
+            <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl">Tecnología que parece de <span class="text-crimson">otro planeta.</span></h2>
+            <p class="mt-4 text-base leading-relaxed text-inkMuted sm:text-lg">Integramos inteligencia artificial, automatización y analítica en tiempo real para que tu negocio opere en modo piloto automático mientras tú te concentras en crecer.</p>
+            <div class="mt-6 flex flex-wrap gap-2 font-mono text-xs">
+              <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">IA aplicada</span>
+              <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">Dashboards en vivo</span>
+              <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">Integraciones API</span>
+            </div>
+          </div>
+          <div class="hidden lg:col-span-6 lg:block" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= 3 · VELOCIDAD (FIGURA 2: SILUETA AERODINÁMICA) ================= -->
     <section id="velocidad" data-shape="1" data-side="right" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -237,11 +269,11 @@
             <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl">Software a la velocidad de la <span class="text-crimson">luz.</span></h2>
             <p class="mt-4 text-base leading-relaxed text-inkMuted sm:text-lg">Sin plantillas pesadas ni código de relleno. Cada interfaz se compila con precisión aerodinámica: respuesta instantánea, animaciones a 60 FPS y despliegue continuo sin caídas.</p>
             <div class="mt-7 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4">
-              <div class="rounded-2xl border border-stoneBorder bg-stoneBg/80 p-4">
+              <div class="rounded-2xl border border-stoneBorder bg-raised/80 p-4">
                 <p class="font-mono text-xs font-semibold text-cobalt">EDGE DEPLOYMENT</p>
                 <p class="mt-1 text-sm font-medium">CDN global con latencia mínima.</p>
               </div>
-              <div class="rounded-2xl border border-stoneBorder bg-stoneBg/80 p-4">
+              <div class="rounded-2xl border border-stoneBorder bg-raised/80 p-4">
                 <p class="font-mono text-xs font-semibold text-crimson">CLEAN CODE</p>
                 <p class="mt-1 text-sm font-medium">Arquitectura modular lista para crecer.</p>
               </div>
@@ -261,32 +293,38 @@
           <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl">Tu plataforma conectada con el <span class="text-crimson">mundo.</span></h2>
           <p class="mt-4 text-base leading-relaxed text-inkMuted sm:text-lg">Desde Chile hacia cualquier mercado: infraestructura cloud multi-región, pasarelas de pago internacionales y ecosistemas interoperables disponibles 24/7.</p>
           <div class="mt-6 flex flex-wrap justify-center gap-2 font-mono text-xs">
-            <span class="rounded-full border border-stoneBorder bg-stoneBg px-3 py-1.5">Multi-región cloud</span>
-            <span class="rounded-full border border-stoneBorder bg-stoneBg px-3 py-1.5">APIs interoperables</span>
-            <span class="rounded-full border border-stoneBorder bg-stoneBg px-3 py-1.5">Alta disponibilidad</span>
+            <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">Multi-región cloud</span>
+            <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">APIs interoperables</span>
+            <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">Alta disponibilidad</span>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ================= 5 · PROCESO ================= -->
-    <section id="proceso" data-shape="2" data-side="center" data-dim class="py-20 sm:py-28">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="proceso" data-shape="5" data-side="right" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="h-[42svh] sm:h-[48svh] lg:hidden" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-7">
         <div class="reveal mb-10 max-w-3xl sm:mb-12">
           <span class="font-mono text-xs font-semibold uppercase tracking-widest text-cobalt">04 / Cómo trabajamos</span>
           <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">De la idea al lanzamiento, <span class="text-crimson">sin fricción.</span></h2>
         </div>
-        <ol class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+        <ol class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-cobalt">PASO 01</span><h3 class="mt-2 font-display text-lg font-bold">Diagnóstico</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Entendemos tu negocio, tus usuarios y los objetivos medibles del proyecto.</p></li>
           <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-cobalt">PASO 02</span><h3 class="mt-2 font-display text-lg font-bold">Diseño UI/UX</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Prototipos navegables, primero en celular, validados contigo antes de programar.</p></li>
           <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-cobalt">PASO 03</span><h3 class="mt-2 font-display text-lg font-bold">Desarrollo seguro</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Código limpio, revisiones OWASP y pruebas automáticas en cada entrega.</p></li>
           <li class="glass-card reveal rounded-2xl p-5 sm:p-6"><span class="font-mono text-xs font-semibold text-crimson">PASO 04</span><h3 class="mt-2 font-display text-lg font-bold">Lanzamiento &amp; soporte</h3><p class="mt-2 text-sm leading-relaxed text-inkMuted">Despliegue, monitoreo, respaldos y mejoras continuas después de publicar.</p></li>
         </ol>
+        </div>
+        <div class="hidden lg:col-span-5 lg:block" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
 
-    <!-- ================= 6 · LÍNEA ALTERNATIVA: CIBERSEGURIDAD (FIGURA 4: ESCUDO) ================= -->
-    <section id="ciberseguridad" data-shape="3" data-side="left" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
+    <!-- ================= 6 · LÍNEA ALTERNATIVA: CIBERSEGURIDAD (FIGURA 8: ESCUDO WEB) ================= -->
+    <section id="ciberseguridad" data-shape="7" data-side="left" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="h-[42svh] sm:h-[48svh] lg:hidden" aria-hidden="true"></div>
         <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -299,15 +337,15 @@
             <p class="mt-3 text-base text-inkMuted">El respaldo técnico de todo lo que construimos: nuestra división <span class="font-mono text-ink">Cyberseg</span> garantiza que el software nazca seguro desde el código, y también protege infraestructuras que ya están en producción.</p>
 
             <div class="mt-6 grid grid-cols-1 gap-3 sm:gap-4">
-              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-stoneBg/75 p-4 sm:p-5">
+              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-raised/75 p-4 sm:p-5">
                 <span class="font-mono text-xs font-semibold text-crimson">01</span>
                 <div><h3 class="font-display font-bold">Pentesting &amp; auditoría web</h3><p class="mt-1 text-sm leading-relaxed text-inkMuted">Evaluación OWASP Top 10 y pruebas de intrusión controladas en aplicaciones, APIs y servidores, con informe y plan de corrección.</p></div>
               </div>
-              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-stoneBg/75 p-4 sm:p-5">
+              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-raised/75 p-4 sm:p-5">
                 <span class="font-mono text-xs font-semibold text-crimson">02</span>
                 <div><h3 class="font-display font-bold">Hardening &amp; DevSecOps</h3><p class="mt-1 text-sm leading-relaxed text-inkMuted">Endurecimiento de servidores Linux/Cloud, WAF, políticas CSP, cifrado y seguridad a nivel de fila (RLS) en bases de datos.</p></div>
               </div>
-              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-stoneBg/75 p-4 sm:p-5">
+              <div class="glass-card glass-card-sec flex gap-4 rounded-2xl bg-raised/75 p-4 sm:p-5">
                 <span class="font-mono text-xs font-semibold text-crimson">03</span>
                 <div><h3 class="font-display font-bold">Respuesta a incidentes</h3><p class="mt-1 text-sm leading-relaxed text-inkMuted">Contención, limpieza de sitios comprometidos, recuperación de la continuidad operativa y cumplimiento en protección de datos.</p></div>
               </div>
@@ -315,14 +353,34 @@
 
             <div class="mt-6 flex flex-col gap-3 min-[420px]:flex-row">
               <a href="#contacto" data-prefill="ciberseguridad" class="rounded-xl bg-crimson px-5 py-3 text-center text-sm font-semibold text-white shadow-sm transition-colors hover:bg-ink">Solicitar auditoría</a>
-              <a href="ciberseguridad.html" class="rounded-xl border border-stoneBorder bg-stoneBg px-5 py-3 text-center text-sm font-semibold transition-colors hover:border-crimson hover:text-crimson">Ver sitio Cyberseg completo →</a>
+              <a href="ciberseguridad.html" class="rounded-xl border border-stoneBorder bg-raised px-5 py-3 text-center text-sm font-semibold transition-colors hover:border-crimson hover:text-crimson">Ver sitio Cyberseg completo →</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= 7 · CONTACTO ================= -->
+    <!-- ================= 7 · LABORATORIO (FIGURA 4: ESFERA) ================= -->
+    <section id="laboratorio" data-shape="3" data-side="right" data-side-mobile="top" class="flex min-h-[100svh] items-center py-20 sm:py-28">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="h-[42svh] sm:h-[48svh] lg:hidden" aria-hidden="true"></div>
+        <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div class="glass-card glass-light reveal rounded-3xl p-6 sm:p-10 lg:col-span-6">
+            <span class="font-mono text-xs font-semibold uppercase tracking-widest text-cobalt">05 / Laboratorio</span>
+            <h2 class="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Ingeniería de precisión, <span class="text-crimson">pieza por pieza.</span></h2>
+            <p class="mt-4 text-base leading-relaxed text-inkMuted">Prototipamos, medimos y pulimos cada componente antes de publicarlo: rendimiento, accesibilidad y seguridad comprobados en laboratorio, no supuestos.</p>
+            <div class="mt-6 flex flex-wrap gap-2 font-mono text-xs">
+              <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">Prototipos rápidos</span>
+              <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">Pruebas de carga</span>
+              <span class="rounded-full border border-stoneBorder bg-raised px-3 py-1.5">Auditoría de código</span>
+            </div>
+          </div>
+          <div class="hidden lg:col-span-6 lg:block" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 8 · CONTACTO ================= -->
     <section id="contacto" data-shape="4" data-side="left" data-side-mobile="top" class="pb-36 pt-16 sm:pb-40">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="h-[40svh] sm:h-[44svh] lg:hidden" aria-hidden="true"></div>
@@ -377,7 +435,7 @@
 
           <div class="mt-6 flex flex-col items-center justify-center gap-2 text-sm text-inkMuted sm:flex-row sm:gap-4">
             <span>¿Prefieres conversar?</span>
-            <a href="https://wa.me/qr/KQFJFHZLQRHXE1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-stoneBorder bg-stoneBg px-4 py-2 font-semibold text-ink transition-colors hover:border-emerald-600 hover:text-emerald-700">
+            <a href="https://wa.me/qr/KQFJFHZLQRHXE1" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border border-stoneBorder bg-raised px-4 py-2 font-semibold text-ink transition-colors hover:border-emerald-600 hover:text-emerald-700">
               <span class="h-2 w-2 rounded-full bg-emerald-500"></span> Escríbenos por WhatsApp
             </a>
           </div>

@@ -59,7 +59,7 @@
   document.addEventListener('shapechange', (e) => {
     const idx = e.detail.index;
     shapeBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.shape) === idx));
-    paintMode(idx === 3);
+    paintMode(idx === 7);
   });
 
   /* ---------- Formulario ---------- */
