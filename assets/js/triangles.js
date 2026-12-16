@@ -422,9 +422,20 @@
       else if (band(x, y) || mark(x, y) || ringIns(x, y)) engr.push([x, y, z, 7]);
       else surf.push([x, y, z, (x * -0.45 + y * 0.55) / R > 0.25 ? 10 : 11]);
     }
+    // cara posterior: esfera completa, así el contorno queda redondo al girar
+    const back = [];
+    for (let i = 0, n = Math.round(COUNT * 0.3); i < n; i++) {
+      const u = rand(-1, 1), a = rand(0, TAU), r = Math.sqrt(1 - u * u);
+      const x = Math.cos(a) * r * R, y = Math.sin(a) * r * R, z = Math.abs(u) * R;
+      back.push([x, y, z, 11]);
+    }
+    // contorno: puntos en el ecuador visual, repartidos por toda la esfera cerca del borde
     const rim = [];
-    for (let i = 0, n = Math.round(COUNT * 0.08); i < n; i++) { const a = (i / n) * TAU; rim.push([Math.cos(a) * R, Math.sin(a) * R, -0.04, 7]); }
-    const pts = [...fit(surf, Math.round(COUNT * 0.3)), ...fit(engr, Math.round(COUNT * 0.44)), ...fit(circ, Math.round(COUNT * 0.18)), ...rim];
+    for (let i = 0, n = Math.round(COUNT * 0.06); i < n; i++) {
+      const a = (i / n) * TAU, t = rand(-0.18, 0.18);
+      rim.push([Math.cos(a) * Math.cos(t) * R, Math.sin(a) * Math.cos(t) * R, Math.sin(t) * R, 7]);
+    }
+    const pts = [...fit(surf, Math.round(COUNT * 0.2)), ...fit(engr, Math.round(COUNT * 0.3)), ...fit(circ, Math.round(COUNT * 0.14)), ...back, ...rim];
     return shuffle(fit(pts, COUNT));
   }
 
