@@ -6,7 +6,7 @@
      girando continuamente en sentido ANTIHORARIO (angle -= angularVelocity).
    · Figuras = nubes de puntos 3D en perspectiva (la cara trasera se
      desvanece) con morphing por resorte amortiguado entre:
-       0 · Cubo isométrico modular      1 · Nave interceptora "Vector" (original)
+       0 · Notebook con sitio web      1 · Caza estelar "Cóndor" (diseño original)
        2 · Globo terráqueo              3 · Escudo hexagonal
    · Render WebGL: todos los triángulos en UNA llamada a la GPU por frame
      (como NEXO) → fluido en celulares. Si WebGL no existe, Canvas 2D agrupado.
@@ -123,104 +123,121 @@
   const scalePoly = (poly, s) => poly.map(([x, y]) => [x * s, y * s]);
   const tag = (arr, role) => arr.map(p => [p[0], p[1], p[2] || 0, role]);
 
-  /* ============ FIGURA 0 · CUBO ISOMÉTRICO MODULAR ============
-     Bloque sólido de 3×3×3 módulos: tres caras visibles sombreadas
-     (luz / medio / sombra), aristas nítidas y 3 microservicios satélite. */
-  function shapeCube() {
-    const pts = [], h = 1.3;
-    const ISO = (p) => rot(p, Math.PI / 4, -Math.atan(1 / Math.SQRT2));
-    // Caras visibles tras la rotación isométrica: x=+1, y=+1, z=-1
-    const faces = [
-      { axis: 0, s: 1, role: 6 },     // cara media  → cobalto
-      { axis: 1, s: 1, role: 5 },     // cara de luz → cian eléctrico
-      { axis: 2, s: -1, role: 7 },    // cara sombra → tinta
-    ];
-    const nFace = Math.round(COUNT * 0.22), nEdge = Math.round(COUNT * 0.19);
-    const modOk = (u) => { const f = ((u + 1) * 1.5) % 1; return f > 0.1 && f < 0.9; };   // separación entre módulos
-    faces.forEach((F, fi) => {
-      for (const [u, v] of evenRect(Math.round(nFace / 0.64), -1, 1, -1, 1)) {
-        if (!modOk(u) || !modOk(v)) continue;
-        const p = [0, 0, 0];
-        p[F.axis] = F.s; p[(F.axis + 1) % 3] = u; p[(F.axis + 2) % 3] = v;
-        const mi = Math.floor((u + 1) * 1.5), mj = Math.floor((v + 1) * 1.5);
-        const accent = (fi === 1 && mi === 1 && mj === 1) || (fi === 0 && mi === 2 && mj === 0) || (fi === 2 && mi === 0 && mj === 2);
-        pts.push([...ISO([p[0] * h, p[1] * h, p[2] * h, 0]).slice(0, 3), accent ? 1 : F.role]);
-      }
-    });
-    // 9 aristas visibles (contorno hexagonal + "Y" interior)
-    const C = (x, y, z) => [x * h, y * h, z * h];
-    const edges = [
-      [C(1, 1, -1), C(1, 1, 1)], [C(1, 1, -1), C(-1, 1, -1)], [C(1, 1, -1), C(1, -1, -1)],
-      [C(1, 1, 1), C(-1, 1, 1)], [C(-1, 1, 1), C(-1, 1, -1)], [C(-1, 1, -1), C(-1, -1, -1)],
-      [C(-1, -1, -1), C(1, -1, -1)], [C(1, -1, -1), C(1, -1, 1)], [C(1, -1, 1), C(1, 1, 1)],
-    ];
-    for (const p of onSegs(edges, nEdge, 0.01)) pts.push([...ISO([...p, 0]).slice(0, 3), 7]);
-    // Microservicios satélite (hexágono + "Y") unidos por enlaces punteados
-    const nSat = Math.round(COUNT * 0.07), nLink = Math.max(0, COUNT - pts.length - nSat);
-    const R0 = h * Math.SQRT2, RS = 2.85, rs = 0.26;
-    const sats = [Math.PI / 6, Math.PI * 5 / 6, -Math.PI / 2];
-    const satSegs = [], linkSegs = [];
-    for (const a of sats) {
-      const cx = Math.cos(a) * RS, cy = Math.sin(a) * RS;
-      const hex = Array.from({ length: 6 }, (_, k) => [cx + Math.cos(Math.PI / 2 + k * Math.PI / 3) * rs, cy + Math.sin(Math.PI / 2 + k * Math.PI / 3) * rs]);
-      satSegs.push(...ring(hex));
-      for (const k of [1, 3, 5]) satSegs.push([[cx, cy, 0], [hex[k][0], hex[k][1], 0]]);
-      linkSegs.push([[Math.cos(a) * R0 * 1.12, Math.sin(a) * R0 * 1.12, 0], [Math.cos(a) * (RS - rs * 1.25), Math.sin(a) * (RS - rs * 1.25), 0]]);
+  /* ============ FIGURA 0 · NOTEBOOK CON SITIO WEB EN PANTALLA ============
+     Laptop 3D en vista 3/4: pantalla con una web (barra de navegación, titular,
+     imagen, botón rojo y tarjetas), teclado con teclas y touchpad. */
+  function shapeLaptop() {
+    const pts = [];
+    const SW = 3.7, SH = 2.35, HY = -0.95, HZ = 0.35, TILT = 0.2;   // pantalla: ancho, alto, bisagra, inclinación
+    const scr = (u, v, dz = 0) => [u, HY + v * Math.cos(TILT), HZ + v * Math.sin(TILT) - dz];   // u∈[-SW/2,SW/2], v∈[0,SH]
+    const deck = (u, w) => [u, HY - 0.02, HZ - w];                                              // w∈[0,DD] hacia la cámara
+    const DD = 2.35;
+    const add = (p, role) => pts.push([p[0], p[1], p[2], role]);
+    const rectFill = (n, x0, x1, y0, y1, role, dz = 0.01) => { for (const [u, v] of evenRect(n, x0, x1, y0, y1)) add(scr(u, v, dz), role); };
+    const rectLine = (n, x0, x1, y0, y1, role, f = scr) => {
+      for (const p of onSegs([[[x0, y0, 0], [x1, y0, 0]], [[x1, y0, 0], [x1, y1, 0]], [[x1, y1, 0], [x0, y1, 0]], [[x0, y1, 0], [x0, y0, 0]]], n, 0.004)) add(f(p[0], p[1], 0.012), role);
+    };
+    const N = (k) => Math.round(COUNT * k);
+    const hw = SW / 2;
+    // carcasa de la pantalla (marco doble) y fondo tenue
+    rectLine(N(0.07), -hw, hw, 0, SH, 7);
+    rectLine(N(0.05), -hw + 0.12, hw - 0.12, 0.12, SH - 0.1, 7);
+    rectFill(N(0.1), -hw + 0.14, hw - 0.14, 0.14, SH - 0.12, 8, 0.002);
+    // web en pantalla
+    const L = -hw + 0.3, Rr = hw - 0.3, top = SH - 0.22;
+    rectFill(N(0.035), L, Rr, top - 0.16, top, 7);                         // barra de navegación
+    rectFill(N(0.012), L, L + 0.18, top - 0.13, top - 0.03, 1, 0.02);      // logo
+    for (let k = 0; k < 4; k++) rectFill(N(0.006), Rr - 1.25 + k * 0.32, Rr - 1.03 + k * 0.32, top - 0.1, top - 0.06, 5, 0.02); // menú
+    rectFill(N(0.06), L, L + 1.45, top - 0.5, top - 0.32, 7, 0.02);         // titular (2 líneas)
+    rectFill(N(0.045), L, L + 1.05, top - 0.74, top - 0.58, 7, 0.02);
+    rectFill(N(0.03), L, L + 1.25, top - 0.88, top - 0.82, 8, 0.02);       // bajada
+    rectFill(N(0.03), L, L + 0.62, top - 1.18, top - 0.98, 1, 0.025);      // botón CTA rojo
+    rectFill(N(0.09), L + 1.75, Rr, top - 1.2, top - 0.3, 6, 0.02);        // imagen hero (cobalto)
+    for (let k = 0; k < 3; k++) {                                          // 3 tarjetas
+      const cw = (Rr - L - 0.3) / 3, x0 = L + k * (cw + 0.15);
+      rectLine(N(0.022), x0, x0 + cw, 0.34, top - 1.4, 5);
+      rectFill(N(0.008), x0 + 0.1, x0 + cw * 0.6, top - 1.58, top - 1.52, 7, 0.02);
     }
-    pts.push(...tag(onSegs(satSegs, nSat, 0.008), 6));
-    // enlaces punteados: se descartan tramos para dejar "guiones"
-    const dashes = onSegs(linkSegs, nLink * 2, 0.006).filter(p => (Math.hypot(p[0], p[1]) * 9) % 1 < 0.5);
-    pts.push(...tag(fit(dashes, nLink), 1));
-    return shuffle(fit(pts, COUNT));
+    // base: borde, teclado y touchpad
+    const dl = (u, w) => deck(u, w);
+    rectLine(N(0.06), -hw, hw, 0, DD, 7, (u, w) => dl(u, w));
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 12; c++) {             // teclas
+      const kw = (SW - 0.7) / 12, x0 = -hw + 0.35 + c * kw, w0 = 0.22 + r * 0.24;
+      for (const [u, w] of evenRect(Math.max(2, N(0.0017)), x0 + 0.03, x0 + kw - 0.03, w0, w0 + 0.17)) add(dl(u, w), r === 3 && c > 3 && c < 8 ? 8 : 8);
+    }
+    rectLine(N(0.03), -0.6, 0.6, 1.32, 2.12, 7, (u, w) => dl(u, w));       // touchpad
+    // bisagra
+    for (const p of onSegs([[[-hw + 0.3, 0, 0], [hw - 0.3, 0, 0]]], N(0.02), 0.01)) add(dl(p[0], -0.02), 7);
+    return shuffle(fit(pts, COUNT).map(p => {
+      const q = rot([p[0] * 0.92, p[1] * 0.92, p[2] * 0.92, p[3]], -0.42, 0.3);
+      return [q[0], q[1] + 0.15, q[2], q[3]];
+    }));
   }
 
-  /* ============ FIGURA 1 · NAVE INTERCEPTORA "VECTOR" (diseño original) ============
-     Ala volante en punta de flecha con paneles, cabina, derivas en las puntas,
-     toberas encendidas y estela de velocidad. Vista 3/4 superior. */
-  function shapeShip() {
+  /* ============ FIGURA 1 · CAZA ESTELAR "CÓNDOR" (diseño original) ============
+     Fuselaje volumétrico con cabina de cristal, alas en flecha con góndolas de
+     motor en las puntas, canards, deriva dorsal, franjas rojas y estela. */
+  function shapeFighter() {
     const pts = [];
-    // planta (x = hacia adelante, y = envergadura)
-    const HULL = [[2.55, 0], [0.75, 0.5], [-1.25, 2.3], [-1.72, 2.18], [-1.05, 0.62], [-1.42, 0],
-                  [-1.05, -0.62], [-1.72, -2.18], [-1.25, -2.3], [0.75, -0.5]];
-    const thick = (x, y) => 0.24 * Math.max(0, 1 - Math.abs(y) / 2.4) * (0.55 + 0.45 * Math.max(0, 1 - Math.abs(x - 0.4) / 2.2));
-    const canopy = (x, y) => ((x - 1.25) / 0.62) ** 2 + (y / 0.24) ** 2;
-    const panelLine = (x, y) => {
-      const a = Math.abs(y);
-      return Math.abs(((a + 0.12) / 0.62) % 1 - 0.5) > 0.44 || Math.abs((x + a * 0.9) % 0.95) < 0.05;
-    };
-    const P3 = (x, y, lift = 0) => [x, thick(x, y) + lift, y];   // (x, altura, envergadura)
-    // superficie superior con paneles
-    for (const [x, y] of fillPoly(Math.round(COUNT * 0.44), HULL, (x, y) => canopy(x, y) > 1.15)) {
-      const line = panelLine(x, y);
-      pts.push([...P3(x, y), line ? 7 : (Math.abs(y) < 0.62 ? 6 : 8)]);
+    const N = (k) => Math.round(COUNT * k);
+    const add = (x, y, z, role) => pts.push([x, y, z, role]);
+    // superficie de revolución pareja: n puntos según el radio r(x) a lo largo de [x0, x1]
+    function lathe(n, x0, x1, rFn, cy, cz, roleFn, sy = 1) {
+      let tot = 0; const STEPS = 60, ws = [];
+      for (let i = 0; i < STEPS; i++) { const r = rFn(x0 + (i + 0.5) / STEPS * (x1 - x0)); ws.push(r); tot += r; }
+      for (let i = 0; i < n; i++) {
+        let d = Math.random() * tot, k = 0;
+        while (k < STEPS - 1 && d > ws[k]) { d -= ws[k]; k++; }
+        const x = x0 + (k + Math.random()) / STEPS * (x1 - x0), r = rFn(x), a = (i * 2.399963) % TAU;
+        add(x, cy + Math.sin(a) * r * sy, cz + Math.cos(a) * r, roleFn(x, a));
+      }
     }
-    // cabina (cristal oscuro con reflejo)
-    for (const [x, y] of fillPoly(Math.round(COUNT * 0.07), Array.from({ length: 24 }, (_, k) => [1.25 + Math.cos(k / 24 * TAU) * 0.62, Math.sin(k / 24 * TAU) * 0.24]))) {
-      const c = canopy(x, y), bump = 0.13 * Math.sqrt(Math.max(0, 1 - c));
-      const glint = Math.abs(y + 0.07) < 0.035 && x > 1.0 && x < 1.65;
-      pts.push([...P3(x, y, bump), glint ? 5 : 7]);
-    }
-    // contorno nítido del casco
-    pts.push(...onSegs(ring(HULL).map(([a, b]) => [P3(a[0], a[1]), P3(b[0], b[1])]), Math.round(COUNT * 0.15), 0.006).map(p => [...p, 7]));
-    // derivas verticales en las puntas de ala
+    // fuselaje: nariz afilada → cuerpo → cola
+    const body = (x) => x > 1.3 ? 0.34 * Math.pow(Math.max(0, (2.7 - x) / 1.4), 0.7) : x < -1.6 ? 0.34 * (0.6 + 0.4 * (x + 2.1) / 0.5) : 0.34;
+    lathe(N(0.3), -2.1, 2.7, body, 0, 0, (x, a) => {
+      const top = Math.sin(a) > 0.2;
+      if (x > 0.5 && x < 1.45 && top && Math.cos(a) > -0.75 && Math.cos(a) < 0.75) return 6;  // cabina (cristal)
+      if (Math.abs(x - 0.25) < 0.06 || Math.abs(x + 1.0) < 0.05) return 7;                     // juntas de panel
+      if (x > 1.75 && x < 1.95) return 1;                                                       // franja roja en la nariz
+      return 8;
+    }, 0.85);
+    // marco de la cabina
+    for (const p of onSegs([[[0.5, 0.31, -0.2], [1.45, 0.24, -0.12]], [[0.5, 0.31, 0.2], [1.45, 0.24, 0.12]], [[0.5, 0.31, -0.2], [0.5, 0.31, 0.2]]], N(0.025), 0.01)) add(p[0], p[1], p[2], 7);
+    // alas en flecha (superficie + bordes) con franja roja
     for (const s of [1, -1]) {
-      const fin = [[-1.25, 0], [-1.72, 0], [-1.62, 0.62]];
-      for (const [x, z] of fillPoly(Math.round(COUNT * 0.03), fin)) pts.push([x, z + 0.02, s * (2.22 + z * 0.12), 8]);
-      pts.push(...onSegs(ring(fin).map(([a, b]) => [[a[0], a[1], s * (2.22 + a[1] * 0.12)], [b[0], b[1], s * (2.22 + b[1] * 0.12)]]), Math.round(COUNT * 0.015), 0.005).map(p => [...p, 7]));
+      const W = [[0.6, 0.3 * s], [-1.3, 0.3 * s], [-1.75, 2.15 * s], [-1.05, 2.15 * s]];
+      const poly = W.map(([x, z]) => [x, z]);
+      for (const [x, z] of fillPoly(N(0.13), poly)) {
+        const az = Math.abs(z), stripe = az > 1.45 && az < 1.7;
+        const panel = Math.abs(((x + az * 0.75) / 0.55) % 1) < 0.07;
+        add(x, -0.05 - az * 0.03, z, stripe ? 1 : panel ? 7 : 8);
+      }
+      for (const p of onSegs(ring(poly).map(([a, b]) => [[a[0], -0.05 - Math.abs(a[1]) * 0.03, a[1]], [b[0], -0.05 - Math.abs(b[1]) * 0.03, b[1]]]), N(0.05), 0.006)) add(p[0], p[1], p[2], 7);
+      // góndola de motor en la punta del ala
+      lathe(N(0.065), -2.15, -0.75, (x) => x > -0.95 ? 0.17 * Math.max(0.2, (-0.75 - x) / 0.2) : 0.17, -0.12, 2.25 * s, (x) => x < -2.0 ? 7 : 8);
+      for (let i = 0, n = N(0.02); i < n; i++) {                       // tobera encendida
+        const a = rand(0, TAU), r = 0.15 * Math.sqrt(Math.random());
+        add(-2.17, -0.12 + Math.sin(a) * r, 2.25 * s + Math.cos(a) * r, 1);
+      }
+      // canard
+      for (const [x, z] of fillPoly(N(0.02), [[1.6, 0.28 * s], [1.05, 0.28 * s], [1.0, 0.85 * s]])) add(x, 0, z, 8);
     }
-    // toberas: borde de salida encendido
-    const engines = [[P3(-1.05, 0.62), P3(-1.42, 0.05)], [P3(-1.05, -0.62), P3(-1.42, -0.05)]];
-    pts.push(...onSegs(engines, Math.round(COUNT * 0.05), 0.02).map(p => [...p, 1]));
-    // estela: plumas que se abren y se desvanecen hacia atrás
+    // deriva dorsal
+    const fin = [[-0.9, 0.3], [-2.0, 0.3], [-2.05, 1.15], [-1.7, 1.15]];
+    for (const [x, y] of fillPoly(N(0.04), fin)) add(x, y, 0, Math.abs(y - 0.95) < 0.07 ? 1 : 8);
+    for (const p of onSegs(ring(fin), N(0.02), 0.005)) add(p[0], p[1], 0, 7);
+    // motor central encendido
+    for (let i = 0, n = N(0.02); i < n; i++) { const a = rand(0, TAU), r = 0.2 * Math.sqrt(Math.random()); add(-2.12, Math.sin(a) * r, Math.cos(a) * r, 1); }
+    // estelas de los 3 motores
     const nTrail = COUNT - pts.length;
+    const src = [[0, 0], [-0.12, 2.25], [-0.12, -2.25]];
     for (let i = 0; i < nTrail; i++) {
-      const s = i % 2 ? 1 : -1, t = Math.pow(Math.random(), 0.7), u = Math.random();
-      const bx = -1.05 + (-1.42 + 1.05) * u, by = s * (0.62 - 0.57 * u);
-      pts.push([bx - 0.1 - t * 2.4, thick(bx, by) + j(0.02 + t * 0.1), by + j(0.02 + t * 0.18), t < 0.25 ? 1 : 5]);
+      const [y0, z0] = src[i % 3], t = Math.pow(Math.random(), 0.8);
+      add(-2.25 - t * 1.5, y0 + j(0.03 + t * 0.12), z0 + j(0.03 + t * 0.12), t < 0.3 ? 1 : 5);
     }
     return shuffle(fit(pts, COUNT).map(p => {
-      const q = rot([p[0] * 0.98, p[1] * 0.98, p[2] * 0.98, p[3]], -0.5, 0.72);
-      return [q[0] + 0.3, q[1] - 0.05, q[2], q[3]];
+      const q = rot([p[0] * 0.92, p[1] * 0.92, p[2] * 0.92, p[3]], -0.55, 0.85);
+      return [q[0] + 0.35, q[1] + 0.05, q[2], q[3]];
     }));
   }
 
@@ -347,7 +364,7 @@
     return pts;
   }
 
-  const SHAPES = [shapeCube(), shapeShip(), shapeGlobe(), shapeShield()];
+  const SHAPES = [shapeLaptop(), shapeFighter(), shapeGlobe(), shapeShield()];
   const CHAOS = shapeChaos();
 
   /* ---------------- PARTÍCULAS ---------------- */
@@ -375,7 +392,7 @@
   let W = 0, H = 0, DPR = 1, focal = 600, layout = 'desktop', SIZE = 1;
   const view = { ox: 0, oy: 0, tox: 0, toy: 0, sc: 1, tsc: 1, sw: 0.2, tsw: 0.2, roll: 0, dim: 1, tdim: 1, t: 0 };
   let current = -1, side = 'right', dimFlag = false;
-  const SWAY = [0.16, 0.24, 0.12, 0.26];
+  const SWAY = [0.22, 0.2, 0.12, 0.26];
   const SCALE = { desktop: [1, 1, 1.12, 1], tablet: [1.05, 0.95, 1.08, 1.02], phone: [1.02, 0.88, 1.08, 0.98] };
 
   function applyView(instant) {
@@ -545,12 +562,11 @@
     view.sw += (view.tsw - view.sw) * e(0.05);
     view.dim += (view.tdim - view.dim) * e(0.06);
     view.t += reduce ? 0 : 0.0045 * dt;
-    if (current === 0 && !reduce) view.roll += 0.0022 * dt;   // cubo: giro antihorario de la silueta
-    else view.roll += (0 - view.roll) * e(0.04);
+    view.roll += (0 - view.roll) * e(0.04);
     pointer.smx += (pointer.mx - pointer.smx) * e(0.07);
     pointer.smy += (pointer.my - pointer.smy) * e(0.07);
 
-    const tiltK = current === 0 ? 0.3 : 0.6;
+    const tiltK = 0.6;
     const ry = Math.sin(view.t) * view.sw + (finePointer ? pointer.smx * tiltK : 0);
     const rx = (finePointer ? pointer.smy * 0.35 : 0) + Math.sin(view.t * 0.7) * view.sw * 0.25;
     const cyw = Math.cos(ry), syw = Math.sin(ry), cxp = Math.cos(rx), sxp = Math.sin(rx);
